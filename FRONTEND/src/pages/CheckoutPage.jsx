@@ -1,0 +1,342 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ShieldCheck, Lock, CreditCard, CheckCircle2, ArrowRight } from 'lucide-react';
+import { useStore } from '../store/useStore';
+import { api } from '../services/api';
+
+export default function CheckoutPage() {
+  const { cart, appliedCoupon, getCartTotals, clearCart, user } = useStore();
+  const navigate = useNavigate();
+  const totals = getCartTotals();
+
+  // Customer & Shipping Form
+  const [formData, setFormData] = useState({
+    name: user?.name || 'Vikram Malhotra',
+    email: user?.email || 'vikram@example.com',
+    phone: user?.phone || '9820012345',
+    street: user?.addresses?.[0]?.street || 'Penthouse 14B, Sky Heights, Bandra West',
+    city: user?.addresses?.[0]?.city || 'Mumbai',
+    state: user?.addresses?.[0]?.state || 'Maharashtra',
+    pincode: user?.addresses?.[0]?.pincode || '400050'
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  if (cart.length === 0) {
+    navigate('/cart');
+    return null;
+  }
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handlePayment = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMsg('');
+
+    try {
+      // 1. Create order on backend
+      const orderPayload = {
+        items: cart.map(i => ({ productId: i._id, name: i.name, modelNumber: i.modelNumber, price: i.sellingPrice, quantity: i.quantity })),
+        couponCode: appliedCoupon?.code,
+        customerInfo: { name: formData.name, email: formData.email, phone: formData.phone, userId: user?.id },
+        shippingAddress: { street: formData.street, city: formData.city, state: formData.state, pincode: formData.pincode },
+        totalAmount: totals.total
+      };
+
+      const orderData = await api.createPaymentOrder(orderPayload);
+
+      // 2. Prepare Razorpay options
+      const options = {
+        key: orderData.keyId || "rzp_test_DT_Aura_Key_2026",
+        amount: orderData.amount,
+        currency: "INR",
+        name: "DT Dynamic Televisions",
+        description: `Aura Series Order – ${cart[0].modelNumber}`,
+        image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=200&q=80",
+        order_id: orderData.razorpayOrderId,
+        handler: async function (response) {
+          try {
+            const verifyRes = await api.verifyPayment({
+              razorpay_order_id: response.razorpay_order_id || orderData.razorpayOrderId,
+              razorpay_payment_id: response.razorpay_payment_id || `pay_${Date.now()}`,
+              razorpay_signature: response.razorpay_signature || 'mock_signature_success',
+              orderDetails: {
+                ...orderPayload,
+                pricing: {
+                  subtotal: totals.subtotal,
+                  discount: totals.discount,
+                  gstAmount: totals.gstAmount,
+                  totalAmount: totals.total
+                }
+              }
+            });
+
+            clearCart();
+            navigate(`/order-confirmation/${verifyRes.order.orderNumber}`);
+          } catch (err) {
+            setErrorMsg("Payment verification failed. Please contact DT Support.");
+          }
+        },
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+          contact: formData.phone
+        },
+        theme: {
+          color: "#176BFF"
+        }
+      };
+
+      // 3. Open Razorpay or fallback simulator
+      if (window.Razorpay) {
+        try {
+          const rzp = new window.Razorpay(options);
+          rzp.on('payment.failed', function (resp) {
+            setErrorMsg(resp.error.description || "Payment failed or was cancelled.");
+            setLoading(false);
+          });
+          rzp.open();
+        } catch (e) {
+          await options.handler({
+            razorpay_order_id: orderData.razorpayOrderId,
+            razorpay_payment_id: `pay_mock_${Date.now()}`,
+            razorpay_signature: 'mock_sig'
+          });
+        }
+      } else {
+        await options.handler({
+          razorpay_order_id: orderData.razorpayOrderId,
+          razorpay_payment_id: `pay_mock_${Date.now()}`,
+          razorpay_signature: 'mock_sig'
+        });
+      }
+
+    } catch (err) {
+      setErrorMsg(err.message || 'Error initializing transaction.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+      
+      {/* Header */}
+      <div className="bg-white/85 backdrop-blur-xl border border-white/95 p-6 sm:p-8 rounded-3xl flex items-center justify-between shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+        <div>
+          <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest block">
+            Express Secure Checkout
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-[#101B35] tracking-tight mt-1">
+            Shipping & Payment
+          </h1>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-500/10 px-3.5 py-1.5 rounded-full border border-emerald-500/20 font-semibold">
+          <Lock className="w-3.5 h-3.5 text-emerald-600" />
+          <span>256-Bit SSL Encrypted</span>
+        </div>
+      </div>
+
+      <form onSubmit={handlePayment} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Form: Customer & Shipping Address */}
+        <div className="lg:col-span-7 space-y-6">
+          
+          {/* Customer Contact */}
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-4">
+            <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider flex items-center gap-2">
+              <span>1. Customer Information</span>
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#64748B]">Full Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#64748B]">Mobile Phone</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                />
+              </div>
+              <div className="sm:col-span-2 space-y-1">
+                <label className="text-xs font-semibold text-[#64748B]">Email Address (for GST invoice & tracking)</label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Shipping Address */}
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-4">
+            <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider flex items-center gap-2">
+              <span>2. Delivery Address (Complimentary White-Glove Shipping)</span>
+            </h3>
+            <div className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#64748B]">Street / Apartment / Landmark</label>
+                <input
+                  type="text"
+                  name="street"
+                  required
+                  value={formData.street}
+                  onChange={handleChange}
+                  className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#64748B]">City</label>
+                  <input
+                    type="text"
+                    name="city"
+                    required
+                    value={formData.city}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#64748B]">State</label>
+                  <input
+                    type="text"
+                    name="state"
+                    required
+                    value={formData.state}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#64748B]">PIN Code</label>
+                  <input
+                    type="text"
+                    name="pincode"
+                    required
+                    maxLength={6}
+                    value={formData.pincode}
+                    onChange={handleChange}
+                    className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Payment Method Badge */}
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-3">
+            <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider">
+              3. Payment Method: Razorpay Secure Gateway
+            </h3>
+            <p className="text-xs text-[#64748B]">
+              Complete your payment securely via UPI (Google Pay, PhonePe, Paytm), Credit/Debit Card, Net Banking, or Eligible No-Cost EMI.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {['UPI', 'Google Pay', 'PhonePe', 'Visa', 'Mastercard', 'HDFC/ICICI EMI'].map(m => (
+                <span key={m} className="px-3 py-1 rounded-full bg-[#F8FAFF] text-xs font-semibold text-[#101B35] border border-slate-200">
+                  {m}
+                </span>
+              ))}
+            </div>
+          </div>
+
+        </div>
+
+        {/* Right Summary */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_10px_28px_rgba(23,107,255,0.06)] space-y-4 sticky top-28">
+            <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider">
+              Order Review
+            </h3>
+
+            {/* Cart Items Preview */}
+            <div className="space-y-3 max-h-60 overflow-y-auto pr-1 scrollbar-none">
+              {cart.map(item => (
+                <div key={item._id} className="flex items-center gap-3 text-xs">
+                  <img src={item.images?.primary} alt={item.name} className="w-12 h-12 object-contain rounded-xl bg-[#F8FAFF] p-1 border border-slate-100" />
+                  <div className="flex-1 truncate">
+                    <span className="text-[#101B35] font-semibold truncate block">{item.name}</span>
+                    <span className="text-[#64748B]">Qty: {item.quantity} • {item.screenSize}"</span>
+                  </div>
+                  <span className="text-[#101B35] font-bold">
+                    ₹{(item.sellingPrice * item.quantity).toLocaleString('en-IN')}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Price Calculations */}
+            <div className="space-y-2 text-xs text-[#64748B] pt-4 border-t border-slate-100">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span className="text-[#101B35] font-semibold">₹{totals.subtotal.toLocaleString('en-IN')}</span>
+              </div>
+              {totals.discount > 0 && (
+                <div className="flex justify-between text-emerald-600 font-semibold">
+                  <span>Discount Applied ({appliedCoupon?.code})</span>
+                  <span>-₹{totals.discount.toLocaleString('en-IN')}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>Delivery & Demo Installation</span>
+                <span className="text-emerald-600 font-bold uppercase">COMPLIMENTARY</span>
+              </div>
+              <div className="flex justify-between">
+                <span>GST Breakdown (18% Included)</span>
+                <span>₹{totals.gstAmount.toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between text-base font-bold text-[#101B35] pt-2 border-t border-slate-100">
+                <span>Total Amount</span>
+                <span className="text-[#176BFF]">₹{totals.total.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+
+            {errorMsg && (
+              <p className="text-xs text-red-600 bg-red-500/10 p-3 rounded-2xl border border-red-500/20 font-medium">
+                {errorMsg}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary-blue w-full py-4 rounded-full font-bold text-xs uppercase tracking-wider shadow-[0_8px_24px_rgba(23,107,255,0.25)] flex items-center justify-center gap-2"
+            >
+              <CreditCard className="w-4 h-4" />
+              <span>{loading ? 'Securing Transaction...' : `Pay ₹${totals.total.toLocaleString('en-IN')} with Razorpay`}</span>
+            </button>
+
+            <div className="flex items-center justify-center gap-2 text-[10px] text-[#64748B] pt-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>Includes 2-Year Home Service & 100% Genuine DT Aura Panel Guarantee</span>
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+    </div>
+  );
+}

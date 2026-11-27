@@ -1,0 +1,23 @@
+{
+  "name": "dt-electronics",
+  "version": "1.0.0",
+  "description": "DT Dynamic Televisions – Aura Series Monorepo",
+  "private": true,
+  "scripts": {
+    "dev": "node dev.js",
+    "dev:frontend": "npm --prefix FRONTEND run dev",
+    "dev:backend": "npm --prefix BACKEND run dev",
+    "build": "npm --prefix FRONTEND run build",
+    "start": "npm --prefix BACKEND start"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.3": true,
+    "protobufjs@7.6.6": true
+  }
+}

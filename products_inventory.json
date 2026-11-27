@@ -1,0 +1,483 @@
+[
+  {
+    "id": "65a001a1e000000000000001",
+    "modelNumber": "DT 65QGT4K",
+    "name": "DT 65-inch Flagship 4K UHD Google QLED TV",
+    "category": "Google TVs",
+    "screenSize": 65,
+    "mrp": 89990,
+    "sellingPrice": 54990
+  },
+  {
+    "id": "65a001a1e000000000000002",
+    "modelNumber": "DT 55QGT4K",
+    "name": "DT 55-inch 4K Ultra HD Google QLED TV",
+    "category": "Google TVs",
+    "screenSize": 55,
+    "mrp": 64990,
+    "sellingPrice": 38990
+  },
+  {
+    "id": "65a001a1e000000000000003",
+    "modelNumber": "DT 43WB4K",
+    "name": "DT 43-inch 4K UHD QLED WebOS Smart TV",
+    "category": "WebOS TVs",
+    "screenSize": 43,
+    "mrp": 49990,
+    "sellingPrice": 28990
+  },
+  {
+    "id": "65a001a1e000000000000004",
+    "modelNumber": "DT 43GTVQFHD",
+    "name": "DT 43-inch 4K Google QLED Smart TV",
+    "category": "Google TVs",
+    "screenSize": 43,
+    "mrp": 44990,
+    "sellingPrice": 26990
+  },
+  {
+    "id": "65a001a1e000000000000005",
+    "modelNumber": "DT 43512",
+    "name": "DT 43-inch Full HD Smart LED TV",
+    "category": "Smart LED TVs",
+    "screenSize": 43,
+    "mrp": 32990,
+    "sellingPrice": 19490
+  },
+  {
+    "id": "65a001a1e000000000000006",
+    "modelNumber": "DT 32512",
+    "name": "DT 32-inch HD Ready Smart LED TV",
+    "category": "Smart LED TVs",
+    "screenSize": 32,
+    "mrp": 19990,
+    "sellingPrice": 11490
+  },
+  {
+    "id": "65a001a1e000000000000010",
+    "modelNumber": "DT 24512",
+    "name": "DT 24-inch Smart HD Ready LED TV",
+    "category": "Smart LED TVs",
+    "screenSize": 24,
+    "mrp": 14990,
+    "sellingPrice": 7990
+  },
+  {
+    "id": "65a001a1e000000000000011",
+    "modelNumber": "DT 50QGT4K",
+    "name": "DT 50-inch 4K Ultra HD Google QLED TV",
+    "category": "QLED TVs",
+    "screenSize": 50,
+    "mrp": 54990,
+    "sellingPrice": 34990
+  },
+  {
+    "id": "65a001a1e000000000000012",
+    "modelNumber": "DT 75QGT4K",
+    "name": "DT 75-inch Grand Cinema 4K Google QLED TV",
+    "category": "QLED TVs",
+    "screenSize": 75,
+    "mrp": 149990,
+    "sellingPrice": 89990
+  },
+  {
+    "id": "65a001a1e000000000000013",
+    "modelNumber": "DT 86QGT4K",
+    "name": "DT 86-inch Master Cinema 4K Google QLED TV",
+    "category": "QLED TVs",
+    "screenSize": 86,
+    "mrp": 219990,
+    "sellingPrice": 139990
+  },
+  {
+    "id": "65a001a1e000000000000014",
+    "modelNumber": "DT 100QGT4K",
+    "name": "DT 100-inch Colossus 4K Google QLED TV",
+    "category": "QLED TVs",
+    "screenSize": 100,
+    "mrp": 349990,
+    "sellingPrice": 229990
+  },
+  {
+    "id": "65a001a1e000000000000020",
+    "modelNumber": "DT WM-FA75",
+    "name": "DT AuraWash 7.5 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 7.5,
+    "mrp": 21990,
+    "sellingPrice": 13990
+  },
+  {
+    "id": "65a001a1e000000000000021",
+    "modelNumber": "DT WM-FA80",
+    "name": "DT AuraWash 8 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 8,
+    "mrp": 23990,
+    "sellingPrice": 15490
+  },
+  {
+    "id": "65a001a1e000000000000022",
+    "modelNumber": "DT WM-FA85",
+    "name": "DT AuraWash 8.5 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 8.5,
+    "mrp": 26990,
+    "sellingPrice": 17490
+  },
+  {
+    "id": "65a001a1e000000000000023",
+    "modelNumber": "DT WM-FA90",
+    "name": "DT AuraWash 9 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 9,
+    "mrp": 34990,
+    "sellingPrice": 22990
+  },
+  {
+    "id": "65a001a1e000000000000024",
+    "modelNumber": "DT WM-FA100",
+    "name": "DT AuraWash 10 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 10,
+    "mrp": 37990,
+    "sellingPrice": 24990
+  },
+  {
+    "id": "65a001a1e000000000000025",
+    "modelNumber": "DT WM-FA105",
+    "name": "DT AuraWash 10.5 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 10.5,
+    "mrp": 41990,
+    "sellingPrice": 27990
+  },
+  {
+    "id": "65a001a1e000000000000026",
+    "modelNumber": "DT WM-FA120",
+    "name": "DT AuraWash 12 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 12,
+    "mrp": 48990,
+    "sellingPrice": 32990
+  },
+  {
+    "id": "65a001a1e000000000000027",
+    "modelNumber": "DT WM-FA125",
+    "name": "DT AuraWash 12.5 KG Fully Automatic Inverter Washing Machine",
+    "category": "Washing",
+    "type": "fully-automatic",
+    "capacity": 12.5,
+    "mrp": 52990,
+    "sellingPrice": 35990
+  },
+  {
+    "id": "65a001a1e000000000000030",
+    "modelNumber": "DT WM-SA75",
+    "name": "DT HydroSpin 7.5 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 7.5,
+    "mrp": 13990,
+    "sellingPrice": 8990
+  },
+  {
+    "id": "65a001a1e000000000000031",
+    "modelNumber": "DT WM-SA80",
+    "name": "DT HydroSpin 8 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 8,
+    "mrp": 15490,
+    "sellingPrice": 9990
+  },
+  {
+    "id": "65a001a1e000000000000032",
+    "modelNumber": "DT WM-SA85",
+    "name": "DT HydroSpin 8.5 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 8.5,
+    "mrp": 17490,
+    "sellingPrice": 11490
+  },
+  {
+    "id": "65a001a1e000000000000033",
+    "modelNumber": "DT WM-SA90",
+    "name": "DT HydroSpin 9 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 9,
+    "mrp": 18990,
+    "sellingPrice": 12490
+  },
+  {
+    "id": "65a001a1e000000000000034",
+    "modelNumber": "DT WM-SA100",
+    "name": "DT HydroSpin 10 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 10,
+    "mrp": 20990,
+    "sellingPrice": 13990
+  },
+  {
+    "id": "65a001a1e000000000000035",
+    "modelNumber": "DT WM-SA105",
+    "name": "DT HydroSpin 10.5 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 10.5,
+    "mrp": 22490,
+    "sellingPrice": 14990
+  },
+  {
+    "id": "65a001a1e000000000000036",
+    "modelNumber": "DT WM-SA120",
+    "name": "DT HydroSpin 12 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 12,
+    "mrp": 24990,
+    "sellingPrice": 16990
+  },
+  {
+    "id": "65a001a1e000000000000037",
+    "modelNumber": "DT WM-SA125",
+    "name": "DT HydroSpin 12.5 KG Semi Automatic Twin Tub Washing Machine",
+    "category": "Washing",
+    "type": "semi-automatic",
+    "capacity": 12.5,
+    "mrp": 26990,
+    "sellingPrice": 18490
+  },
+  {
+    "id": "65a001a1e000000000000040",
+    "modelNumber": "DT RF-MB48",
+    "name": "DT ChillBox 48L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 48,
+    "mrp": 12990,
+    "sellingPrice": 7990
+  },
+  {
+    "id": "65a001a1e000000000000041",
+    "modelNumber": "DT RF-MB50",
+    "name": "DT ChillBox 50L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 50,
+    "mrp": 13490,
+    "sellingPrice": 8490
+  },
+  {
+    "id": "65a001a1e000000000000042",
+    "modelNumber": "DT RF-CD92",
+    "name": "DT ChillBox 92L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 92,
+    "mrp": 15990,
+    "sellingPrice": 10490
+  },
+  {
+    "id": "65a001a1e000000000000043",
+    "modelNumber": "DT RF-DC100",
+    "name": "DT ChillBox 100L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 100,
+    "mrp": 17490,
+    "sellingPrice": 11490
+  },
+  {
+    "id": "65a001a1e000000000000044",
+    "modelNumber": "DT RF-DC165",
+    "name": "DT CoolMaster 165L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 165,
+    "mrp": 19490,
+    "sellingPrice": 12990
+  },
+  {
+    "id": "65a001a1e000000000000045",
+    "modelNumber": "DT RF-DC170",
+    "name": "DT CoolMaster 170L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 170,
+    "mrp": 19990,
+    "sellingPrice": 13490
+  },
+  {
+    "id": "65a001a1e000000000000046",
+    "modelNumber": "DT RF-DC180",
+    "name": "DT CoolMaster 180L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 180,
+    "mrp": 20990,
+    "sellingPrice": 13990
+  },
+  {
+    "id": "65a001a1e000000000000047",
+    "modelNumber": "DT RF-DC188",
+    "name": "DT CoolMaster 188L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 188,
+    "mrp": 21990,
+    "sellingPrice": 14490
+  },
+  {
+    "id": "65a001a1e000000000000048",
+    "modelNumber": "DT RF-DC190",
+    "name": "DT CoolMaster 190L Direct Cool Single Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 190,
+    "mrp": 22490,
+    "sellingPrice": 14990
+  },
+  {
+    "id": "65a001a1e000000000000049",
+    "modelNumber": "DT RF-FF215",
+    "name": "DT FrostGuard 215L Frost-Free Double Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 215,
+    "mrp": 29990,
+    "sellingPrice": 19990
+  },
+  {
+    "id": "65a001a1e00000000000004a",
+    "modelNumber": "DT RF-FF230",
+    "name": "DT FrostGuard 230L Frost-Free Double Door Refrigerator",
+    "category": "Refrigerator",
+    "capacity": 230,
+    "mrp": 34990,
+    "sellingPrice": 22990
+  },
+  {
+    "id": "65a001a1e000000000000050",
+    "modelNumber": "DT SB-120W",
+    "name": "DT Aura SoundMax 120W Dolby Digital Bluetooth Soundbar",
+    "category": "Audio",
+    "type": "soundbar",
+    "mrp": 8990,
+    "sellingPrice": 3990
+  },
+  {
+    "id": "65a001a1e000000000000051",
+    "modelNumber": "DT SB-240W",
+    "name": "DT Aura SoundMax 240W 2.1 Ch Wireless Subwoofer Soundbar",
+    "category": "Audio",
+    "type": "soundbar",
+    "mrp": 16990,
+    "sellingPrice": 7990
+  },
+  {
+    "id": "65a001a1e000000000000052",
+    "modelNumber": "DT SB-500W",
+    "name": "DT Aura SoundMax 500W 5.1 Dolby Atmos Home Theatre Soundbar",
+    "category": "Audio",
+    "type": "soundbar",
+    "mrp": 29990,
+    "sellingPrice": 14990
+  },
+  {
+    "id": "65a001a1e000000000000053",
+    "modelNumber": "DT PS-300",
+    "name": "DT Pulse 300W High-Bass Portable Party Speaker with Karaoke Mic",
+    "category": "Audio",
+    "type": "party-speaker",
+    "mrp": 17990,
+    "sellingPrice": 8990
+  },
+  {
+    "id": "65a001a1e000000000000054",
+    "modelNumber": "DT PS-500",
+    "name": "DT Pulse 500W RGB Monster Party Speaker with DJ Console",
+    "category": "Audio",
+    "type": "party-speaker",
+    "mrp": 27990,
+    "sellingPrice": 16990
+  },
+  {
+    "id": "65a001a1e000000000000055",
+    "modelNumber": "DT TS-160",
+    "name": "DT Resonance 160W Dual Floor-Standing Tower Speakers",
+    "category": "Audio",
+    "type": "tower-speaker",
+    "mrp": 18990,
+    "sellingPrice": 9490
+  },
+  {
+    "id": "65a001a1e000000000000056",
+    "modelNumber": "DT TS-300",
+    "name": "DT Resonance 300W Audiophile Hi-Fi Wood Tower Speakers",
+    "category": "Audio",
+    "type": "tower-speaker",
+    "mrp": 29990,
+    "sellingPrice": 18990
+  },
+  {
+    "id": "65a001a1e000000000000060",
+    "modelNumber": "DT AC-103S",
+    "name": "DT Aura Arctic 1.0 Ton 3-Star Dual Inverter Split Air Conditioner",
+    "category": "AC",
+    "capacity": 1,
+    "star": 3,
+    "mrp": 35990,
+    "sellingPrice": 23990
+  },
+  {
+    "id": "65a001a1e000000000000061",
+    "modelNumber": "DT AC-105S",
+    "name": "DT Aura Arctic 1.0 Ton 5-Star Dual Inverter Split Air Conditioner",
+    "category": "AC",
+    "capacity": 1,
+    "star": 5,
+    "mrp": 40990,
+    "sellingPrice": 26990
+  },
+  {
+    "id": "65a001a1e000000000000062",
+    "modelNumber": "DT AC-153S",
+    "name": "DT Aura Arctic 1.5 Ton 3-Star Dual Inverter Split Air Conditioner",
+    "category": "AC",
+    "capacity": 1.5,
+    "star": 3,
+    "mrp": 43990,
+    "sellingPrice": 28990
+  },
+  {
+    "id": "65a001a1e000000000000063",
+    "modelNumber": "DT AC-155S",
+    "name": "DT Aura Arctic 1.5 Ton 5-Star Dual Inverter Split Air Conditioner",
+    "category": "AC",
+    "capacity": 1.5,
+    "star": 5,
+    "mrp": 49990,
+    "sellingPrice": 32990
+  },
+  {
+    "id": "65a001a1e000000000000064",
+    "modelNumber": "DT AC-203S",
+    "name": "DT Aura Arctic 2.0 Ton 3-Star Dual Inverter Split Air Conditioner",
+    "category": "AC",
+    "capacity": 2,
+    "star": 3,
+    "mrp": 54990,
+    "sellingPrice": 36990
+  },
+  {
+    "id": "65a001a1e000000000000065",
+    "modelNumber": "DT AC-205S",
+    "name": "DT Aura Arctic 2.0 Ton 5-Star Dual Inverter Split Air Conditioner",
+    "category": "AC",
+    "capacity": 2,
+    "star": 5,
+    "mrp": 62990,
+    "sellingPrice": 42990
+  }
+]

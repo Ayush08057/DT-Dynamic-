@@ -1,0 +1,129 @@
+import { create } from 'zustand';
+
+export const useStore = create((set, get) => ({
+  // Cart
+  cart: JSON.parse(localStorage.getItem('dt_cart') || '[]'),
+  appliedCoupon: JSON.parse(localStorage.getItem('dt_coupon') || 'null'),
+  
+  addToCart: (product, quantity = 1) => {
+    const cart = get().cart;
+    const existingIndex = cart.findIndex(item => item._id === product._id);
+    let updatedCart;
+    if (existingIndex > -1) {
+      updatedCart = [...cart];
+      updatedCart[existingIndex].quantity += quantity;
+    } else {
+      updatedCart = [...cart, { ...product, quantity }];
+    }
+    localStorage.setItem('dt_cart', JSON.stringify(updatedCart));
+    set({ cart: updatedCart });
+  },
+
+  removeFromCart: (productId) => {
+    const updatedCart = get().cart.filter(item => item._id !== productId);
+    localStorage.setItem('dt_cart', JSON.stringify(updatedCart));
+    set({ cart: updatedCart });
+  },
+
+  updateQuantity: (productId, quantity) => {
+    if (quantity <= 0) {
+      get().removeFromCart(productId);
+      return;
+    }
+    const updatedCart = get().cart.map(item =>
+      item._id === productId ? { ...item, quantity } : item
+    );
+    localStorage.setItem('dt_cart', JSON.stringify(updatedCart));
+    set({ cart: updatedCart });
+  },
+
+  clearCart: () => {
+    localStorage.removeItem('dt_cart');
+    localStorage.removeItem('dt_coupon');
+    set({ cart: [], appliedCoupon: null });
+  },
+
+  applyCoupon: (coupon) => {
+    localStorage.setItem('dt_coupon', JSON.stringify(coupon));
+    set({ appliedCoupon: coupon });
+  },
+
+  removeCoupon: () => {
+    localStorage.removeItem('dt_coupon');
+    set({ appliedCoupon: null });
+  },
+
+  getCartTotals: () => {
+    const cart = get().cart;
+    const coupon = get().appliedCoupon;
+    const subtotal = cart.reduce((sum, item) => sum + (item.sellingPrice * item.quantity), 0);
+    let discount = 0;
+    if (coupon) {
+      discount = coupon.discount;
+    }
+    const total = Math.max(0, subtotal - discount);
+    const gstAmount = Math.round((total * 0.18) / 1.18);
+    return { subtotal, discount, total, gstAmount, itemCount: cart.reduce((sum, i) => sum + i.quantity, 0) };
+  },
+
+  // Wishlist
+  wishlist: JSON.parse(localStorage.getItem('dt_wishlist') || '[]'),
+  toggleWishlist: (product) => {
+    const wishlist = get().wishlist;
+    const exists = wishlist.some(item => item._id === product._id);
+    let updated;
+    if (exists) {
+      updated = wishlist.filter(item => item._id !== product._id);
+    } else {
+      updated = [...wishlist, product];
+    }
+    localStorage.setItem('dt_wishlist', JSON.stringify(updated));
+    set({ wishlist: updated });
+  },
+
+  // Comparison (up to 4 products)
+  compareList: JSON.parse(localStorage.getItem('dt_compare') || '[]'),
+  addToCompare: (product) => {
+    const list = get().compareList;
+    if (list.length >= 4) {
+      alert("You can compare up to 4 televisions at once.");
+      return;
+    }
+    if (!list.some(p => p._id === product._id)) {
+      const updated = [...list, product];
+      localStorage.setItem('dt_compare', JSON.stringify(updated));
+      set({ compareList: updated });
+    }
+  },
+  removeFromCompare: (productId) => {
+    const updated = get().compareList.filter(p => p._id !== productId);
+    localStorage.setItem('dt_compare', JSON.stringify(updated));
+    set({ compareList: updated });
+  },
+  clearCompare: () => {
+    localStorage.removeItem('dt_compare');
+    set({ compareList: [] });
+  },
+
+  // Auth
+  user: JSON.parse(localStorage.getItem('dt_user') || 'null'),
+  token: localStorage.getItem('dt_token') || null,
+  login: (user, token) => {
+    localStorage.setItem('dt_user', JSON.stringify(user));
+    localStorage.setItem('dt_token', token);
+    set({ user, token });
+  },
+  logout: () => {
+    localStorage.removeItem('dt_user');
+    localStorage.removeItem('dt_token');
+    set({ user: null, token: null });
+  },
+
+  // UI Modals
+  isCartDrawerOpen: false,
+  setCartDrawerOpen: (isOpen) => set({ isCartDrawerOpen: isOpen }),
+  isSearchOpen: false,
+  setSearchOpen: (isOpen) => set({ isSearchOpen: isOpen }),
+  quickViewProduct: null,
+  setQuickViewProduct: (product) => set({ quickViewProduct: product })
+}));
