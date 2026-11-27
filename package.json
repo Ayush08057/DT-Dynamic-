@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "DT Dynamic Televisions – Aura Series Monorepo",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "node dev.js",
     "dev:frontend": "npm --prefix FRONTEND run dev",

@@ -70,14 +70,15 @@ export default function OffersTicker() {
     <section className="relative max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 select-none z-20">
       <div className="interactive-glass relative rounded-2xl bg-white/80 backdrop-blur-2xl border border-white/95 shadow-[0_10px_30px_rgba(23,107,255,0.06)] overflow-hidden flex items-center p-1 sm:p-1.5 group">
         
-        {/* Stationary Lead Pill (Desktop & Tablet) */}
-        <div className="shrink-0 hidden md:flex items-center gap-2 pl-3.5 pr-4 py-2 mr-2 rounded-xl bg-gradient-to-r from-[#176BFF] to-[#0052E0] text-white shadow-[0_4px_14px_rgba(23,107,255,0.25)] z-20">
-          <span className="relative flex h-2 w-2">
+        {/* Stationary Lead Pill (Responsive: compact on mobile, full on desktop) */}
+        <div className="shrink-0 flex items-center gap-1.5 px-2 sm:pl-3.5 sm:pr-4 py-1.5 sm:py-2 mr-1 sm:mr-2 rounded-xl bg-gradient-to-r from-[#176BFF] to-[#0052E0] text-white shadow-[0_4px_14px_rgba(23,107,255,0.25)] z-20">
+          <span className="relative flex h-1.5 w-1.5 sm:h-2 sm:w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+            <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-white" />
           </span>
-          <span className="text-[11px] font-black uppercase tracking-wider whitespace-nowrap">
-            EXCLUSIVE OFFERS
+          <span className="text-[9.5px] sm:text-[11px] font-black uppercase tracking-wider whitespace-nowrap">
+            <span className="inline sm:hidden">OFFERS</span>
+            <span className="hidden sm:inline">EXCLUSIVE OFFERS</span>
           </span>
         </div>
 

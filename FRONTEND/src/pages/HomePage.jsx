@@ -29,7 +29,6 @@ export default function HomePage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -67,6 +66,7 @@ export default function HomePage() {
       secondaryBtnText: 'Shop Soundbars',
       secondaryBtnLink: '/shop?category=Audio',
       image: '/images/hero-slide-soundbar-panoramic.webp',
+      mobileImage: '/images/hero-slide-soundbar-mobile.webp',
       tagIcon: Volume2,
       tagSubtitle: 'AURA SOUNDMAX 240W',
       tagTitle: '2.1 Ch Wireless Subwoofer',
@@ -86,6 +86,7 @@ export default function HomePage() {
       secondaryBtnText: 'View 65" Flagship',
       secondaryBtnLink: '/product/dt-65-inch-uhd-qled-google-tv-65qgt4k',
       image: '/images/hero-slide-tv-flagship-panoramic.webp',
+      mobileImage: '/images/hero-slide-tv-flagship-mobile.webp',
       tagIcon: Tv,
       tagSubtitle: 'FLAGSHIP 65" QLED',
       tagTitle: 'DT 65QGT4K • 60W Sound',
@@ -104,6 +105,7 @@ export default function HomePage() {
       secondaryBtnText: 'View 1.5 Ton AC',
       secondaryBtnLink: '/shop?category=AC',
       image: '/images/hero-slide-ac-panoramic.webp',
+      mobileImage: '/images/hero-slide-ac-mobile.webp',
       tagIcon: Wind,
       tagSubtitle: '5-STAR DUAL INVERTER',
       tagTitle: 'Aura Arctic 1.5 Ton',
@@ -122,6 +124,7 @@ export default function HomePage() {
       secondaryBtnText: 'Shop Fully Automatic',
       secondaryBtnLink: '/shop?category=Washing',
       image: '/images/hero-slide-washing-panoramic.webp',
+      mobileImage: '/images/hero-slide-washing-mobile.webp',
       tagIcon: Waves,
       tagSubtitle: 'AI STEAM CARE 10.5 KG',
       tagTitle: 'TurboWash Inverter Drive',
@@ -140,6 +143,7 @@ export default function HomePage() {
       secondaryBtnText: 'Shop Frost-Free Models',
       secondaryBtnLink: '/shop?category=Refrigerator',
       image: '/images/hero-slide-refrigerator-panoramic.webp',
+      mobileImage: '/images/hero-slide-refrigerator-mobile.webp',
       tagIcon: Snowflake,
       tagSubtitle: 'CONVERTIBLE 10-IN-1',
       tagTitle: 'FrostGuard 230L Inverter',
@@ -158,6 +162,7 @@ export default function HomePage() {
       secondaryBtnText: 'View 43" WebOS',
       secondaryBtnLink: '/product/dt-43-inch-qled-webos-tv-43wb4k',
       image: '/images/hero-slide-webos-panoramic.webp',
+      mobileImage: '/images/hero-slide-webos-mobile.webp',
       tagIcon: Tv,
       tagSubtitle: 'MAGIC REMOTE READY',
       tagTitle: 'DT 43WB4K • WebOS 4K',
@@ -166,14 +171,13 @@ export default function HomePage() {
     }
   ];
 
-  // Auto-play timer
+  // Strict auto-play timer: slides automatically every 2 seconds without pause
   useEffect(() => {
-    if (isPaused) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 5000);
+    }, 2000);
     return () => clearInterval(timer);
-  }, [isPaused, heroSlides.length]);
+  }, [currentSlide, heroSlides.length]);
 
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
@@ -183,48 +187,49 @@ export default function HomePage() {
   const TagIcon = activeSlide.tagIcon;
 
   return (
-    <div className="space-y-8 sm:space-y-12 pb-16">
+    <div className="space-y-8 sm:space-y-12 pb-16 pt-3.5 sm:pt-4 md:pt-5">
       
       {/* COHESIVE SHOWROOM STACK: HERO SHOWCASE + OFFERS TICKER + BENEFITS BAR */}
       <div className="space-y-2.5 sm:space-y-3">
         {/* SECTION 1: VISIONOS LIGHT GLASSMORPHISM HERO SHOWROOM (CINEMATIC FULL-STAGE OVERLAPPING) */}
         <section
-          className="relative max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-1 pb-0 select-none"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
+          className="relative max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-1 sm:pt-1.5 pb-0 select-none"
         >
         {/* Soft Ambient Light Glow */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-r from-[#8BC5FF]/30 via-[#176BFF]/15 to-[#8BC5FF]/30 rounded-full blur-[140px] pointer-events-none -z-10" />
 
         {/* Cinematic Light Glassmorphism Hero Canvas - Full Stage Panoramic Showroom */}
-        <div className="relative w-full h-[460px] sm:h-[500px] md:h-[530px] lg:h-[550px] rounded-3xl overflow-hidden border border-white/95 shadow-[0_20px_50px_rgba(23,107,255,0.08)] bg-gradient-to-r from-[#F0F5FF] via-[#E8F1FF] to-[#F5F8FF] group flex items-center justify-center">
+        <div className="relative w-full h-[510px] sm:h-[500px] md:h-[530px] lg:h-[550px] rounded-3xl overflow-hidden border border-white/95 shadow-[0_20px_50px_rgba(23,107,255,0.08)] bg-gradient-to-r from-[#F0F5FF] via-[#E8F1FF] to-[#F5F8FF] group flex items-center justify-center">
           
           {/* Panoramic Daylight Luxury Showroom Canvas - Full Bleed Seamless Coverage */}
           <div className="absolute inset-0 z-10 w-full h-full overflow-hidden">
-            <img
-              key={activeSlide.id}
-              src={activeSlide.image}
-              alt={activeSlide.titleLine1}
-              className="w-full h-full object-cover object-center scale-100 group-hover:scale-[1.02] transition-transform duration-1000 ease-out animate-in fade-in duration-700"
-            />
-            {/* Luminous Architectural Glassmorphic Vignette - Soft Daylight Gradient on Left for Flawless Text Legibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-white/85 via-white/35 via-45% to-transparent pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-white/25 via-transparent to-transparent pointer-events-none" />
+            <picture className="w-full h-full block">
+              <source media="(max-width: 639px)" srcSet={activeSlide.mobileImage} />
+              <img
+                key={activeSlide.id}
+                src={activeSlide.image}
+                alt={activeSlide.titleLine1}
+                className="w-full h-full object-cover object-top sm:object-center scale-100 group-hover:scale-[1.02] transition-transform duration-1000 ease-out animate-in fade-in duration-700"
+              />
+            </picture>
+            {/* Luminous Architectural Glassmorphic Vignette - Soft Daylight Gradient on Left & Bottom for Flawless Text Legibility */}
+            <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-white/95 via-white/50 sm:via-white/35 via-55% sm:via-45% to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-white/30 via-transparent to-transparent pointer-events-none" />
           </div>
 
-          {/* COMPACT SLEEK TEXT CLUSTER (Positioned on left side, floating luxury glass HUD) */}
-          <div className="absolute inset-y-0 left-0 z-20 flex items-center pl-8 sm:pl-12 lg:pl-14 pr-4 py-4 max-w-sm sm:max-w-md lg:max-w-[420px]">
-            <div className="interactive-glass space-y-3 bg-white/85 backdrop-blur-2xl p-5 sm:p-6 rounded-3xl border border-white/95 shadow-[0_20px_50px_rgba(23,107,255,0.12)] animate-in fade-in slide-in-from-left-4 duration-300">
+          {/* COMPACT SLEEK TEXT CLUSTER (Responsive: Bottom-pinned on mobile for clear product view, centered floating glass HUD on desktop) */}
+          <div className="absolute inset-x-2.5 bottom-7 sm:bottom-0 sm:top-0 sm:left-0 sm:right-auto z-20 flex items-end sm:items-center p-0 sm:pl-12 lg:pl-14 sm:max-w-md lg:max-w-[420px]">
+            <div className="w-full sm:w-auto interactive-glass space-y-1.5 sm:space-y-3 bg-white/90 sm:bg-white/85 backdrop-blur-2xl p-3 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/95 shadow-[0_15px_40px_rgba(23,107,255,0.12)] animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-left-4 duration-300">
               
               {/* Compact Badge */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/95 border border-white shadow-xs text-[#176BFF] text-[9.5px] sm:text-[10px] font-bold tracking-wider uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-white/95 border border-white shadow-xs text-[#176BFF] text-[8.5px] sm:text-[10px] font-bold tracking-wider uppercase">
                 <BadgeIcon className="w-3 h-3 text-[#176BFF]" />
                 <span>{activeSlide.badgeText}</span>
               </div>
 
               {/* Refined Headline - Compact & Luxury */}
-              <h1 className="text-xl sm:text-2xl lg:text-[25px] font-black text-[#101B35] tracking-tight leading-snug">
-                {activeSlide.titleLine1} <br />
+              <h1 className="text-sm sm:text-2xl lg:text-[25px] font-black text-[#101B35] tracking-tight leading-snug">
+                {activeSlide.titleLine1} <br className="hidden xs:inline sm:inline" />
                 {activeSlide.highlightPart && (
                   <span className="text-[#176BFF] font-sans">
                     {activeSlide.highlightPart}
@@ -233,34 +238,34 @@ export default function HomePage() {
                 <span>{activeSlide.titleLine2}</span>
               </h1>
 
-              {/* Concise Description */}
-              <p className="text-[11px] sm:text-xs text-[#475569] leading-relaxed line-clamp-3 font-normal">
+              {/* Concise Description (1 line on mobile, full on desktop) */}
+              <p className="text-[10px] sm:text-xs text-[#475569] leading-relaxed line-clamp-1 sm:line-clamp-3 font-normal">
                 {activeSlide.description}
               </p>
 
-              {/* Sleek Action Buttons */}
-              <div className="flex flex-row items-center gap-2.5 pt-0.5">
+              {/* Sleek Action Buttons (Guaranteed inside card without protrusion) */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 pt-0.5">
                 <Link
                   to={activeSlide.primaryBtnLink}
-                  className="btn-primary-blue px-4 sm:px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md hover:scale-105 transition-transform"
+                  className="btn-primary-blue flex-1 sm:flex-initial px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap shadow-md hover:scale-105 transition-transform"
                 >
-                  <span>{activeSlide.primaryBtnText}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{activeSlide.primaryBtnText}</span>
+                  <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
                 </Link>
 
                 <Link
                   to={activeSlide.secondaryBtnLink}
-                  className="btn-glass-secondary px-3.5 sm:px-4 py-2 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap bg-white/90 backdrop-blur-md hover:bg-white shadow-xs"
+                  className="btn-glass-secondary px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[9.5px] sm:text-[11px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap bg-white/90 backdrop-blur-md hover:bg-white shadow-xs shrink-0"
                 >
                   <span>{activeSlide.secondaryBtnText}</span>
                 </Link>
               </div>
 
-              {/* Compact Quick Specs Badges */}
-              <div className="pt-2 border-t border-slate-200/60 flex flex-wrap items-center gap-1.5 text-[10px] text-[#64748B]">
+              {/* Compact Quick Specs Badges (Visible on tablet/desktop, sleek on mobile) */}
+              <div className="hidden xs:flex pt-1 sm:pt-2 border-t border-slate-200/60 flex-wrap items-center gap-1 sm:gap-1.5 text-[8.5px] sm:text-[10px] text-[#64748B]">
                 {activeSlide.specs.map((spec, sIdx) => (
-                  <span key={sIdx} className="flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded-full border border-white/90 shadow-xs">
-                    <CheckCircle2 className="w-3 h-3 text-[#176BFF] shrink-0" />
+                  <span key={sIdx} className="flex items-center gap-1 bg-white/95 px-1.5 sm:px-2 py-0.5 rounded-full border border-white/90 shadow-xs">
+                    <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#176BFF] shrink-0" />
                     <span className="font-semibold text-[#101B35]">{spec}</span>
                   </span>
                 ))}
@@ -288,10 +293,10 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* Circular Prev / Next Navigation Arrows on Edges */}
+          {/* Circular Prev / Next Navigation Arrows on Desktop (Hidden on mobile to avoid overlapping card) */}
           <button
             onClick={prevSlide}
-            className="absolute left-2 sm:left-3.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-white/95 text-[#101B35] hover:text-[#176BFF] flex items-center justify-center backdrop-blur-xl transition-all shadow-[0_8px_20px_rgba(23,107,255,0.16)] hover:scale-110"
+            className="hidden sm:flex absolute left-2 sm:left-3.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-white/95 text-[#101B35] hover:text-[#176BFF] items-center justify-center backdrop-blur-xl transition-all shadow-[0_8px_20px_rgba(23,107,255,0.16)] hover:scale-110"
             title="Previous Showcase"
             aria-label="Previous Showcase"
           >
@@ -300,7 +305,7 @@ export default function HomePage() {
 
           <button
             onClick={nextSlide}
-            className="absolute right-2 sm:right-3.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-white/95 text-[#101B35] hover:text-[#176BFF] flex items-center justify-center backdrop-blur-xl transition-all shadow-[0_8px_20px_rgba(23,107,255,0.16)] hover:scale-110"
+            className="hidden sm:flex absolute right-2 sm:right-3.5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-white/95 text-[#101B35] hover:text-[#176BFF] items-center justify-center backdrop-blur-xl transition-all shadow-[0_8px_20px_rgba(23,107,255,0.16)] hover:scale-110"
             title="Next Showcase"
             aria-label="Next Showcase"
           >
@@ -308,7 +313,7 @@ export default function HomePage() {
           </button>
 
           {/* Interactive Slide Progress Indicators (Centered at Bottom) */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-white/85 backdrop-blur-md px-3 py-1 rounded-full border border-white/90 shadow-sm">
+          <div className="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 bg-white/85 backdrop-blur-md px-2.5 sm:px-3 py-1 rounded-full border border-white/90 shadow-sm">
             {heroSlides.map((slide, idx) => (
               <button
                 key={slide.id}
@@ -460,14 +465,14 @@ export default function HomePage() {
               className="glass-card rounded-[22px] overflow-hidden p-3 flex flex-col justify-between group"
             >
               {/* Media Container with Image */}
-              <div className="relative aspect-square bg-[#F8FAFF] rounded-2xl overflow-hidden flex items-center justify-center p-2 mb-3">
+              <div className="relative aspect-[16/10] bg-[#F8FAFF] rounded-2xl overflow-hidden flex items-center justify-center mb-3">
                 <span className={`absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider border backdrop-blur-md ${item.badgeColor}`}>
                   {item.badge}
                 </span>
                 <img
                   src={item.img}
                   alt={item.title}
-                  className="w-full h-full object-contain rounded-xl group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
 

@@ -182,13 +182,13 @@ export default function App() {
             {/* Floating Back-to-Top Button (Fixed to Viewport, Bottom-Left) */}
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className={`fixed bottom-6 left-6 z-50 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/90 backdrop-blur-xl border border-white/95 text-[#101B35] hover:text-[#176BFF] shadow-[0_8px_24px_rgba(23,107,255,0.16)] hover:scale-105 transition-all flex items-center justify-center group ${
+              className={`fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/90 backdrop-blur-xl border border-white/95 text-[#101B35] hover:text-[#176BFF] shadow-[0_8px_24px_rgba(23,107,255,0.16)] hover:scale-105 transition-all flex items-center justify-center group ${
                 showBackToTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
               }`}
               title="Back to top"
               aria-label="Back to top"
             >
-              <ChevronUp className="w-5 h-5 group-hover:-translate-y-0.5 transition-transform" />
+              <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5 group-hover:-translate-y-0.5 transition-transform" />
             </button>
 
             {/* Floating Blue Aura Quick Chat Bubble (Fixed to Viewport, Bottom-Right) */}
@@ -196,7 +196,7 @@ export default function App() {
               href="https://wa.me/918544840022?text=Hi%2C%20I%20am%20interested%20in%20DT%20Dynamic%20Aura%20Series%20Televisions"
               target="_blank"
               rel="noopener noreferrer"
-              className="fixed bottom-6 right-6 z-50 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-r from-[#176BFF] to-[#0052E0] text-white shadow-[0_10px_30px_rgba(23,107,255,0.4)] hover:scale-105 transition-all flex items-center justify-center group"
+              className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-r from-[#176BFF] to-[#0052E0] text-white shadow-[0_10px_30px_rgba(23,107,255,0.4)] hover:scale-105 transition-all flex items-center justify-center group"
               title="Chat with Aura Concierge"
               aria-label="Chat with Aura Concierge"
             >
