@@ -37,7 +37,8 @@ export default function Navbar() {
   const { cart, wishlist, compareList, user, setSearchOpen, setCartDrawerOpen } = useStore();
   const location = useLocation();
 
-  const totalCartCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  // Count of distinct products added to cart
+  const totalCartCount = cart.length;
 
   // Exact URL search param category matching
   const searchParams = new URLSearchParams(location.search);

@@ -58,7 +58,7 @@ export default function CartPage() {
           Review Order
         </span>
         <h1 className="text-2xl sm:text-3xl font-black text-[#101B35] tracking-tight mt-1">
-          Shopping Bag ({totals.itemCount} Items)
+          Shopping Bag ({cart.length} {cart.length === 1 ? 'Product' : 'Products'}{totals.totalUnits > cart.length ? ` • ${totals.totalUnits} Units` : ''})
         </h1>
       </div>
 

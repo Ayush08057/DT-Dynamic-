@@ -3,6 +3,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { ShieldCheck, Lock, CreditCard, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { api } from '../services/api';
+import { firebaseDb } from '../services/firebaseDb';
 
 export default function CheckoutPage() {
   const { cart, appliedCoupon, getCartTotals, clearCart, user } = useStore();
@@ -73,6 +74,22 @@ export default function CheckoutPage() {
                 }
               }
             });
+
+            // Sync order to Cloud Firestore database
+            firebaseDb.saveOrder({
+              orderNumber: verifyRes.order.orderNumber,
+              items: orderPayload.items,
+              customerInfo: orderPayload.customerInfo,
+              shippingAddress: orderPayload.shippingAddress,
+              pricing: {
+                subtotal: totals.subtotal,
+                discount: totals.discount,
+                gstAmount: totals.gstAmount,
+                totalAmount: totals.total
+              },
+              paymentId: response.razorpay_payment_id || `pay_${Date.now()}`,
+              status: 'Confirmed'
+            }).catch(() => {});
 
             clearCart();
             navigate(`/order-confirmation/${verifyRes.order.orderNumber}`);

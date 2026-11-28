@@ -13,7 +13,12 @@ import {
   X,
   SlidersHorizontal,
   ArrowLeft,
-  Search
+  Search,
+  Tag,
+  Cpu,
+  Layers,
+  Zap,
+  ChevronRight
 } from 'lucide-react';
 import { api } from '../services/api';
 import ProductCard from '../components/ProductCard';
@@ -38,6 +43,18 @@ export default function ShopPage() {
   const [selectedOS, setSelectedOS] = useState('all');
   const [maxPrice, setMaxPrice] = useState(250000);
   const [sortBy, setSortBy] = useState('featured');
+
+  // Prevent background scroll when mobile filter drawer is open
+  useEffect(() => {
+    if (mobileFilterOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [mobileFilterOpen]);
 
   // Load catalog on mount
   useEffect(() => {
@@ -169,12 +186,28 @@ export default function ShopPage() {
 
     // 6. Display Tech Filter (for TVs)
     if (selectedTech !== 'all') {
-      result = result.filter(p => p.displayTech && p.displayTech.toLowerCase().includes(selectedTech.toLowerCase()));
+      const techKey = selectedTech.toLowerCase();
+      result = result.filter(p => {
+        if (!p.displayTech) return false;
+        const dt = p.displayTech.toLowerCase();
+        if (techKey === 'qled') return dt.includes('qled') || dt.includes('quantum');
+        if (techKey === 'ips') return dt.includes('ips') || dt.includes('tft') || dt.includes('boe') || dt.includes('hd panel');
+        if (techKey === 'vivid') return dt.includes('vivid') || dt.includes('led');
+        return dt.includes(techKey);
+      });
     }
 
     // 7. OS Filter (for TVs)
     if (selectedOS !== 'all') {
-      result = result.filter(p => p.operatingSystem && p.operatingSystem.toLowerCase().includes(selectedOS.toLowerCase()));
+      const osKey = selectedOS.toLowerCase();
+      result = result.filter(p => {
+        if (!p.operatingSystem) return false;
+        const os = p.operatingSystem.toLowerCase();
+        if (osKey === 'google') return os.includes('google');
+        if (osKey === 'webos') return os.includes('webos');
+        if (osKey === 'cloud') return os.includes('cloud') || os.includes('gaya') || os.includes('android');
+        return os.includes(osKey);
+      });
     }
 
     // 8. Max Price Filter
@@ -286,6 +319,496 @@ export default function ShopPage() {
     { key: 'AC', label: 'Air Conditioners', icon: Wind, count: products.filter(p => p.category === 'AC').length }
   ];
 
+  // Quick budget price brackets (moved professionally from footer into filters)
+  const getBudgetBrackets = () => {
+    if (selectedCategory === 'Audio') {
+      return [
+        { label: 'Under ₹5,000', value: 5000 },
+        { label: 'Under ₹10,000', value: 10000 },
+        { label: 'Under ₹15,000', value: 15000 },
+        { label: 'Under ₹20,000', value: 20000 }
+      ];
+    }
+    if (selectedCategory === 'Washing') {
+      return [
+        { label: 'Under ₹15,000', value: 15000 },
+        { label: 'Under ₹20,000', value: 20000 },
+        { label: 'Under ₹25,000', value: 25000 },
+        { label: 'Under ₹35,000', value: 35000 }
+      ];
+    }
+    if (selectedCategory === 'Refrigerator') {
+      return [
+        { label: 'Under ₹15,000', value: 15000 },
+        { label: 'Under ₹20,000', value: 20000 },
+        { label: 'Under ₹25,000', value: 25000 },
+        { label: 'Under ₹30,000', value: 30000 }
+      ];
+    }
+    if (selectedCategory === 'AC') {
+      return [
+        { label: 'Under ₹25,000', value: 25000 },
+        { label: 'Under ₹30,000', value: 30000 },
+        { label: 'Under ₹35,000', value: 35000 },
+        { label: 'Under ₹45,000', value: 45000 }
+      ];
+    }
+    return [
+      { label: 'Under ₹15,000', value: 15000 },
+      { label: 'Under ₹20,000', value: 20000 },
+      { label: 'Under ₹25,000', value: 25000 },
+      { label: 'Under ₹50,000', value: 50000 },
+      { label: 'Under ₹1,00,000', value: 100000 }
+    ];
+  };
+
+  // Reusable Filter Content Component (Shared by Desktop Sidebar and Mobile Modal)
+  const FilterControls = ({ isMobile = false }) => (
+    <div className="space-y-6">
+      
+      {/* Category Selection Filter (Inside drawer/sidebar for instant switching) */}
+      <div className="space-y-2.5">
+        <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center justify-between">
+          <span>Product Category</span>
+          {selectedCategory !== 'all' && (
+            <button
+              onClick={() => handleCategorySelect('all')}
+              className="text-[10px] text-[#176BFF] hover:underline font-semibold"
+            >
+              Show All
+            </button>
+          )}
+        </h4>
+        <div className="grid grid-cols-2 gap-1.5">
+          {categoryTabs.map(tab => {
+            const isActive = selectedCategory.toLowerCase() === tab.key.toLowerCase();
+            return (
+              <button
+                key={tab.key}
+                onClick={() => handleCategorySelect(tab.key)}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all border text-left ${
+                  isActive
+                    ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                    : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                }`}
+              >
+                <tab.icon className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-[#176BFF]'}`} />
+                <span className="truncate">{tab.label.split(' ')[0]}</span>
+                <span className={`text-[10px] ml-auto px-1.5 py-0.2 rounded-full ${
+                  isActive ? 'bg-white/20 text-white' : 'bg-slate-200/60 text-[#64748B]'
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Contextual Filters: TV Screen Sizes */}
+      {(selectedCategory === 'all' || selectedCategory === 'TV') && (
+        <div className="space-y-2.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between">
+            <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+              <Tv className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>Screen Size (Inches)</span>
+            </h4>
+            {selectedSizes.length > 0 && (
+              <button
+                onClick={() => setSelectedSizes([])}
+                className="text-[10px] text-[#176BFF] hover:underline font-semibold"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {[24, 32, 43, 50, 55, 65, 75, 86, 100].map((size) => {
+              const active = selectedSizes.includes(size);
+              return (
+                <button
+                  key={size}
+                  onClick={() => toggleSize(size)}
+                  className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
+                    active
+                      ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                      : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                  }`}
+                >
+                  {size}"
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Contextual Filters: TV Display Technology */}
+      {(selectedCategory === 'all' || selectedCategory === 'TV') && (
+        <div className="space-y-2.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between">
+            <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>Display Panel Tech</span>
+            </h4>
+            {selectedTech !== 'all' && (
+              <button
+                onClick={() => setSelectedTech('all')}
+                className="text-[10px] text-[#176BFF] hover:underline font-semibold"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="space-y-1 text-xs">
+            {[
+              { label: 'All Display Tech', val: 'all' },
+              { label: 'Flagship Quantum QLED', val: 'qled' },
+              { label: 'IPS Frameless LED', val: 'ips' },
+              { label: 'A+ Vivid HD / FHD LED', val: 'vivid' }
+            ].map(t => (
+              <button
+                key={t.val}
+                onClick={() => setSelectedTech(t.val)}
+                className={`w-full text-left px-3 py-2 rounded-xl transition-colors flex items-center justify-between ${
+                  selectedTech === t.val
+                    ? 'bg-[#176BFF]/10 text-[#176BFF] font-bold border border-[#176BFF]/25'
+                    : 'text-[#64748B] hover:bg-[#F3F7FF] hover:text-[#101B35]'
+                }`}
+              >
+                <span>{t.label}</span>
+                {selectedTech === t.val && <Check className="w-3.5 h-3.5" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Contextual Filters: TV Operating System */}
+      {(selectedCategory === 'all' || selectedCategory === 'TV') && (
+        <div className="space-y-2.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between">
+            <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+              <Cpu className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>Smart Platform / OS</span>
+            </h4>
+            {selectedOS !== 'all' && (
+              <button
+                onClick={() => setSelectedOS('all')}
+                className="text-[10px] text-[#176BFF] hover:underline font-semibold"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="space-y-1 text-xs">
+            {[
+              { label: 'All Smart Platforms', val: 'all' },
+              { label: 'Google TV (Android 14)', val: 'google' },
+              { label: 'LG WebOS TV Hub', val: 'webos' },
+              { label: 'Cloud Smart TV OS', val: 'cloud' }
+            ].map(o => (
+              <button
+                key={o.val}
+                onClick={() => setSelectedOS(o.val)}
+                className={`w-full text-left px-3 py-2 rounded-xl transition-colors flex items-center justify-between ${
+                  selectedOS === o.val
+                    ? 'bg-[#176BFF]/10 text-[#176BFF] font-bold border border-[#176BFF]/25'
+                    : 'text-[#64748B] hover:bg-[#F3F7FF] hover:text-[#101B35]'
+                }`}
+              >
+                <span>{o.label}</span>
+                {selectedOS === o.val && <Check className="w-3.5 h-3.5" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Contextual Filters: Washing Machine Types & Capacities */}
+      {selectedCategory === 'Washing' && (
+        <>
+          <div className="space-y-2.5 pt-2 border-t border-slate-100">
+            <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+              <Waves className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>Washing Machine Type</span>
+            </h4>
+            <div className="space-y-1 text-xs">
+              {[
+                { label: 'All Washing Machines', val: 'all' },
+                { label: 'Fully Automatic Inverter', val: 'fully-automatic' },
+                { label: 'Semi Automatic Twin-Tub', val: 'semi-automatic' }
+              ].map(t => (
+                <button
+                  key={t.val}
+                  onClick={() => setSelectedType(t.val)}
+                  className={`w-full text-left px-3 py-2 rounded-xl transition-colors flex items-center justify-between ${
+                    selectedType === t.val
+                      ? 'bg-[#176BFF]/10 text-[#176BFF] font-bold border border-[#176BFF]/25'
+                      : 'text-[#64748B] hover:bg-[#F3F7FF] hover:text-[#101B35]'
+                  }`}
+                >
+                  <span>{t.label}</span>
+                  {selectedType === t.val && <Check className="w-3.5 h-3.5" />}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2.5 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-between">
+              <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">
+                Capacity (KG)
+              </h4>
+              {selectedCapacities.length > 0 && (
+                <button
+                  onClick={() => setSelectedCapacities([])}
+                  className="text-[10px] text-[#176BFF] hover:underline font-semibold"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[7.5, 8, 8.5, 9, 10, 10.5, 12, 12.5].map(cap => {
+                const active = selectedCapacities.includes(cap);
+                return (
+                  <button
+                    key={cap}
+                    onClick={() => toggleCapacity(cap)}
+                    className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
+                      active
+                        ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                        : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                    }`}
+                  >
+                    {cap}k
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Contextual Filters: Refrigerator Capacities */}
+      {selectedCategory === 'Refrigerator' && (
+        <div className="space-y-3 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between">
+            <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+              <Snowflake className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>Capacity (Litres)</span>
+            </h4>
+            {selectedCapacities.length > 0 && (
+              <button
+                onClick={() => setSelectedCapacities([])}
+                className="text-[10px] text-[#176BFF] hover:underline font-semibold"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          
+          <div className="space-y-1.5">
+            <span className="text-[10px] font-bold uppercase text-[#64748B] tracking-wider block">
+              Minibars & Compact:
+            </span>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[48, 50, 92, 100].map(cap => {
+                const active = selectedCapacities.includes(cap);
+                return (
+                  <button
+                    key={cap}
+                    onClick={() => toggleCapacity(cap)}
+                    className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
+                      active
+                        ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                        : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                    }`}
+                  >
+                    {cap}L
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-1.5 pt-1">
+            <span className="text-[10px] font-bold uppercase text-[#64748B] tracking-wider block">
+              Frost-Free & Direct Cool:
+            </span>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[165, 170, 180, 188, 190, 215, 230].map(cap => {
+                const active = selectedCapacities.includes(cap);
+                return (
+                  <button
+                    key={cap}
+                    onClick={() => toggleCapacity(cap)}
+                    className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
+                      active
+                        ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                        : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                    }`}
+                  >
+                    {cap}L
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Contextual Filters: Audio Types */}
+      {selectedCategory === 'Audio' && (
+        <div className="space-y-2.5 pt-2 border-t border-slate-100">
+          <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+            <Volume2 className="w-3.5 h-3.5 text-[#176BFF]" />
+            <span>Audio Category</span>
+          </h4>
+          <div className="space-y-1 text-xs">
+            {[
+              { label: 'All Audio Systems', val: 'all' },
+              { label: 'Dolby Atmos Soundbars', val: 'soundbar' },
+              { label: 'RGB Party Speakers', val: 'party-speaker' },
+              { label: 'Tower Studio Speakers', val: 'tower-speaker' }
+            ].map(t => (
+              <button
+                key={t.val}
+                onClick={() => setSelectedType(t.val)}
+                className={`w-full text-left px-3 py-2 rounded-xl transition-colors flex items-center justify-between ${
+                  selectedType === t.val
+                    ? 'bg-[#176BFF]/10 text-[#176BFF] font-bold border border-[#176BFF]/25'
+                    : 'text-[#64748B] hover:bg-[#F3F7FF] hover:text-[#101B35]'
+                }`}
+              >
+                <span>{t.label}</span>
+                {selectedType === t.val && <Check className="w-3.5 h-3.5" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Contextual Filters: AC Capacity & Star */}
+      {selectedCategory === 'AC' && (
+        <>
+          <div className="space-y-2.5 pt-2 border-t border-slate-100">
+            <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+              <Wind className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>AC Tonnage</span>
+            </h4>
+            <div className="grid grid-cols-3 gap-1.5">
+              {[1.0, 1.5, 2.0].map(ton => {
+                const active = selectedCapacities.includes(ton);
+                return (
+                  <button
+                    key={ton}
+                    onClick={() => toggleCapacity(ton)}
+                    className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
+                      active
+                        ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                        : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                    }`}
+                  >
+                    {ton} Ton
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2.5 pt-2 border-t border-slate-100">
+            <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-[#176BFF]" />
+              <span>Energy Efficiency</span>
+            </h4>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { label: '3-Star Inverter', val: 3 },
+                { label: '5-Star Super Saver', val: 5 }
+              ].map(s => {
+                const active = selectedStar === s.val;
+                return (
+                  <button
+                    key={s.val}
+                    onClick={() => setSelectedStar(active ? 'all' : s.val)}
+                    className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all text-center ${
+                      active
+                        ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                        : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Quick Budget Filters (Moved Professionally from Footer into Filter Section) */}
+      <div className="space-y-2.5 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-between">
+          <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider flex items-center gap-1.5">
+            <Tag className="w-3.5 h-3.5 text-[#176BFF]" />
+            <span>Quick Budget Filters</span>
+          </h4>
+          {maxPrice < 250000 && (
+            <button
+              onClick={() => setMaxPrice(250000)}
+              className="text-[10px] text-[#176BFF] hover:underline font-semibold"
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        
+        <div className="flex flex-wrap gap-1.5">
+          {getBudgetBrackets().map(bracket => {
+            const active = maxPrice === bracket.value;
+            return (
+              <button
+                key={bracket.value}
+                onClick={() => setMaxPrice(active ? 250000 : bracket.value)}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                  active
+                    ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
+                    : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
+                }`}
+              >
+                {bracket.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Filter: Max Price Range Slider */}
+      <div className="space-y-2.5 pt-3 border-t border-slate-100">
+        <div className="flex justify-between text-xs">
+          <span className="font-bold text-[#101B35] uppercase">Max Price Filter</span>
+          <span className="text-[#176BFF] font-bold">₹{maxPrice.toLocaleString('en-IN')}</span>
+        </div>
+        <input
+          type="range"
+          min="5000"
+          max="250000"
+          step="5000"
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="w-full accent-[#176BFF] bg-slate-200 h-1.5 rounded-lg appearance-none cursor-pointer"
+        />
+        <div className="flex justify-between text-[10px] text-[#64748B]">
+          <span>₹5,000</span>
+          <span>₹2,50,000</span>
+        </div>
+      </div>
+
+    </div>
+  );
+
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
       
@@ -294,7 +817,6 @@ export default function ShopPage() {
       
       {/* 1. Category Switcher Tabs & Back Navigation */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        {/* Back Button at the starting */}
         <button
           onClick={() => {
             if (window.history.length > 1) {
@@ -349,7 +871,7 @@ export default function ShopPage() {
             </span>
           </div>
 
-          {/* Centered Sticky In-Place Search Bar (Directly where user circled) */}
+          {/* Centered Sticky In-Place Search Bar */}
           <div className="relative flex-1 max-w-xl w-full mx-auto md:mx-4">
             <div className="relative flex items-center">
               <Search className="absolute left-3.5 w-4 h-4 text-[#176BFF] pointer-events-none" />
@@ -381,7 +903,7 @@ export default function ShopPage() {
       </div>
 
       {/* 3. Active Filters Chips Strip */}
-      {(searchQuery.trim() || selectedSizes.length > 0 || selectedCapacities.length > 0 || selectedType !== 'all' || selectedStar !== 'all' || maxPrice < 250000 || selectedCategory !== 'all') && (
+      {(searchQuery.trim() || selectedSizes.length > 0 || selectedCapacities.length > 0 || selectedType !== 'all' || selectedStar !== 'all' || selectedTech !== 'all' || selectedOS !== 'all' || maxPrice < 250000 || selectedCategory !== 'all') && (
         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
           <span className="text-[#64748B] font-semibold mr-1">Active Filters:</span>
           {searchQuery.trim() && (
@@ -404,10 +926,22 @@ export default function ShopPage() {
           )}
           {selectedSizes.map(size => (
             <span key={size} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#176BFF] border border-[#176BFF]/25 shadow-xs">
-              {size} Inch TV
+              {size}" Screen
               <X className="w-3 h-3 cursor-pointer hover:text-[#101B35]" onClick={() => toggleSize(size)} />
             </span>
           ))}
+          {selectedTech !== 'all' && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#176BFF] border border-[#176BFF]/25 shadow-xs font-semibold uppercase">
+              Tech: {selectedTech}
+              <X className="w-3 h-3 cursor-pointer hover:text-[#101B35]" onClick={() => setSelectedTech('all')} />
+            </span>
+          )}
+          {selectedOS !== 'all' && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#176BFF] border border-[#176BFF]/25 shadow-xs font-semibold">
+              OS: {selectedOS === 'google' ? 'Google TV' : selectedOS === 'webos' ? 'LG WebOS' : 'Cloud Smart'}
+              <X className="w-3 h-3 cursor-pointer hover:text-[#101B35]" onClick={() => setSelectedOS('all')} />
+            </span>
+          )}
           {selectedCapacities.map(cap => (
             <span key={cap} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#176BFF] border border-[#176BFF]/25 shadow-xs">
               Capacity: {cap} {selectedCategory === 'Washing' ? 'KG' : selectedCategory === 'Refrigerator' ? 'L' : 'Ton'}
@@ -421,7 +955,7 @@ export default function ShopPage() {
             </span>
           )}
           {maxPrice < 250000 && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#176BFF] border border-[#176BFF]/25 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#176BFF] border border-[#176BFF]/25 shadow-xs font-semibold">
               Under ₹{maxPrice.toLocaleString('en-IN')}
               <X className="w-3 h-3 cursor-pointer hover:text-[#101B35]" onClick={() => setMaxPrice(250000)} />
             </span>
@@ -439,11 +973,11 @@ export default function ShopPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
         
         {/* SIDEBAR FILTERS (DESKTOP) */}
-        <aside className="hidden lg:block space-y-5 bg-white/80 backdrop-blur-xl border border-white/95 p-6 rounded-3xl shadow-xs h-fit sticky top-24">
+        <aside className="hidden lg:block space-y-5 bg-white/80 backdrop-blur-xl border border-white/95 p-6 rounded-3xl shadow-xs h-fit sticky top-28">
           <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#101B35] flex items-center gap-2">
               <Filter className="w-4 h-4 text-[#176BFF]" />
-              <span>Filters</span>
+              <span>Filters & Specs</span>
             </h3>
             <button
               onClick={resetAllFilters}
@@ -454,204 +988,7 @@ export default function ShopPage() {
             </button>
           </div>
 
-          {/* Contextual Filters: TV Sizes */}
-          {(selectedCategory === 'all' || selectedCategory === 'TV') && (
-            <div className="space-y-2.5">
-              <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">Screen Size</h4>
-              <div className="grid grid-cols-3 gap-1.5">
-                {[24, 32, 43, 50, 55, 65, 75, 86, 100].map((size) => {
-                  const active = selectedSizes.includes(size);
-                  return (
-                    <button
-                      key={size}
-                      onClick={() => toggleSize(size)}
-                      className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
-                        active
-                          ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
-                          : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
-                      }`}
-                    >
-                      {size}"
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Contextual Filters: Washing Machine Types & Sizes */}
-          {selectedCategory === 'Washing' && (
-            <>
-              <div className="space-y-2.5">
-                <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">Type</h4>
-                <div className="space-y-1 text-xs">
-                  {[
-                    { label: 'All Washing Machines', val: 'all' },
-                    { label: 'Fully Automatic', val: 'fully-automatic' },
-                    { label: 'Semi Automatic', val: 'semi-automatic' }
-                  ].map(t => (
-                    <button
-                      key={t.val}
-                      onClick={() => setSelectedType(t.val)}
-                      className={`w-full text-left px-3 py-2 rounded-xl transition-colors flex items-center justify-between ${
-                        selectedType === t.val ? 'bg-[#176BFF]/10 text-[#176BFF] font-bold border border-[#176BFF]/25' : 'text-[#64748B] hover:bg-[#F3F7FF] hover:text-[#101B35]'
-                      }`}
-                    >
-                      <span>{t.label}</span>
-                      {selectedType === t.val && <Check className="w-3.5 h-3.5" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">Capacity (KG)</h4>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[7.5, 8, 8.5, 9, 10, 10.5, 12, 12.5].map(cap => {
-                    const active = selectedCapacities.includes(cap);
-                    return (
-                      <button
-                        key={cap}
-                        onClick={() => toggleCapacity(cap)}
-                        className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
-                          active
-                            ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
-                            : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
-                        }`}
-                      >
-                        {cap} KG
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Contextual Filters: Refrigerator Capacities */}
-          {selectedCategory === 'Refrigerator' && (
-            <div className="space-y-2.5">
-              <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">Capacity (Litres)</h4>
-              <div className="grid grid-cols-3 gap-1.5">
-                {[48, 50, 92, 100, 165, 170, 180, 188, 190, 215, 230].map(cap => {
-                  const active = selectedCapacities.includes(cap);
-                  return (
-                    <button
-                      key={cap}
-                      onClick={() => toggleCapacity(cap)}
-                      className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
-                        active
-                          ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
-                          : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
-                      }`}
-                    >
-                      {cap}L
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Contextual Filters: Audio Types */}
-          {selectedCategory === 'Audio' && (
-            <div className="space-y-2.5">
-              <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">Audio Category</h4>
-              <div className="space-y-1 text-xs">
-                {[
-                  { label: 'All Audio', val: 'all' },
-                  { label: 'Dolby Soundbars', val: 'soundbar' },
-                  { label: 'RGB Party Speakers', val: 'party-speaker' },
-                  { label: 'Tower Speakers', val: 'tower-speaker' }
-                ].map(t => (
-                  <button
-                    key={t.val}
-                    onClick={() => setSelectedType(t.val)}
-                    className={`w-full text-left px-3 py-2 rounded-xl transition-colors flex items-center justify-between ${
-                      selectedType === t.val ? 'bg-[#176BFF]/10 text-[#176BFF] font-bold border border-[#176BFF]/25' : 'text-[#64748B] hover:bg-[#F3F7FF] hover:text-[#101B35]'
-                    }`}
-                  >
-                    <span>{t.label}</span>
-                    {selectedType === t.val && <Check className="w-3.5 h-3.5" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Contextual Filters: AC Capacity & Star */}
-          {selectedCategory === 'AC' && (
-            <>
-              <div className="space-y-2.5">
-                <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">Tonnage</h4>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[1.0, 1.5, 2.0].map(ton => {
-                    const active = selectedCapacities.includes(ton);
-                    return (
-                      <button
-                        key={ton}
-                        onClick={() => toggleCapacity(ton)}
-                        className={`px-2 py-1.5 rounded-xl text-xs font-semibold border transition-all text-center ${
-                          active
-                            ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
-                            : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
-                        }`}
-                      >
-                        {ton} Ton
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2.5">
-                <h4 className="text-[11px] font-bold uppercase text-[#101B35] tracking-wider">Energy Rating</h4>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { label: '3-Star', val: 3 },
-                    { label: '5-Star', val: 5 }
-                  ].map(s => {
-                    const active = selectedStar === s.val;
-                    return (
-                      <button
-                        key={s.val}
-                        onClick={() => setSelectedStar(active ? 'all' : s.val)}
-                        className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all text-center ${
-                          active
-                            ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-xs'
-                            : 'bg-[#F8FAFF] text-[#101B35] border-slate-200 hover:border-[#176BFF]/40'
-                        }`}
-                      >
-                        {s.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
-
-          {/* Filter: Max Price Slider */}
-          <div className="space-y-2.5 pt-3.5 border-t border-slate-100">
-            <div className="flex justify-between text-xs">
-              <span className="font-bold text-[#101B35] uppercase">Max Budget</span>
-              <span className="text-[#176BFF] font-bold">₹{maxPrice.toLocaleString('en-IN')}</span>
-            </div>
-            <input
-              type="range"
-              min="5000"
-              max="250000"
-              step="5000"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full accent-[#176BFF] bg-slate-200 h-1.5 rounded-lg appearance-none cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] text-[#64748B]">
-              <span>₹5,000</span>
-              <span>₹2,50,000</span>
-            </div>
-          </div>
-
+          <FilterControls />
         </aside>
 
         {/* MAIN PRODUCT LISTING */}
@@ -660,17 +997,20 @@ export default function ShopPage() {
           {/* Sorting & Filter Trigger Bar */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/80 backdrop-blur-xl border border-white/95 px-5 py-3 rounded-2xl text-xs shadow-xs">
             <span className="text-[#64748B]">
-              Showing <strong className="text-[#101B35]">{filteredProducts.length}</strong> products
+              Showing <strong className="text-[#101B35]">{filteredProducts.length}</strong> products matching your criteria
             </span>
 
             <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
               {/* Mobile Filter Button */}
               <button
-                onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
-                className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#176BFF] border border-slate-200 text-xs font-semibold"
+                onClick={() => setMobileFilterOpen(true)}
+                className="lg:hidden flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#176BFF] border border-[#176BFF]/30 text-xs font-bold shadow-xs active:scale-95 transition-all"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Filters</span>
+                <span>Filters & Specs</span>
+                {(selectedSizes.length > 0 || selectedCapacities.length > 0 || selectedType !== 'all' || selectedStar !== 'all' || selectedTech !== 'all' || selectedOS !== 'all' || maxPrice < 250000) && (
+                  <span className="w-2 h-2 rounded-full bg-[#176BFF]" />
+                )}
               </button>
 
               <div className="flex items-center gap-2">
@@ -723,6 +1063,64 @@ export default function ShopPage() {
         </div>
 
       </div>
+
+      {/* 5. MOBILE FILTER DRAWER MODAL */}
+      {mobileFilterOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
+          {/* Backdrop Blur */}
+          <div
+            className="fixed inset-0 bg-[#101B35]/50 backdrop-blur-sm transition-opacity"
+            onClick={() => setMobileFilterOpen(false)}
+          />
+
+          {/* Slide-out Drawer Panel */}
+          <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col z-10 animate-in slide-in-from-right duration-300">
+            
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-[#F8FAFF]">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#176BFF]" />
+                <h3 className="text-sm font-bold text-[#101B35]">Filters & Specifications</h3>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#176BFF]/10 text-[#176BFF]">
+                  {filteredProducts.length} Results
+                </span>
+              </div>
+              
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={resetAllFilters}
+                  className="text-xs text-[#176BFF] hover:underline font-semibold"
+                >
+                  Reset
+                </button>
+                <button
+                  onClick={() => setMobileFilterOpen(false)}
+                  className="p-1 rounded-full text-slate-400 hover:text-[#101B35] hover:bg-slate-100 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Scrollable Filters Body */}
+            <div className="flex-1 overflow-y-auto p-5 scrollbar-thin">
+              <FilterControls isMobile={true} />
+            </div>
+
+            {/* Sticky Action Footer */}
+            <div className="p-4 border-t border-slate-100 bg-white shadow-lg">
+              <button
+                onClick={() => setMobileFilterOpen(false)}
+                className="btn-primary-blue w-full py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
+              >
+                <span>View {filteredProducts.length} Matching Products</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -35,7 +35,7 @@ export default function ProductCard({ product }) {
     <div className="glass-card group relative rounded-[20px] overflow-hidden flex flex-col justify-between">
       
       {/* Top Media & Badges */}
-      <div className="relative aspect-[16/10] bg-[#F8FAFF] overflow-hidden cursor-pointer flex items-center justify-center" onClick={() => navigate(`/product/${product.slug}`)}>
+      <div className="relative aspect-[16/10] bg-[#F8FAFF] overflow-hidden cursor-pointer flex items-center justify-center p-2.5" onClick={() => navigate(`/product/${product.slug}`)}>
         
         {/* Badges */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
@@ -84,7 +84,7 @@ export default function ProductCard({ product }) {
         <img
           src={product.images?.primary || product.images?.front}
           alt={product.name}
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
         />
 

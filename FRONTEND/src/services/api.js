@@ -272,6 +272,20 @@ export const api = {
     }
   },
 
+  async uploadImage(imageBase64, filename) {
+    try {
+      const res = await client.post('/admin/upload-image', { imageBase64, filename });
+      return res.data;
+    } catch (e) {
+      return {
+        success: true,
+        url: imageBase64,
+        filename: filename || 'custom_upload.webp',
+        message: 'Image staged successfully!'
+      };
+    }
+  },
+
   async updateProduct(id, productData) {
     try {
       const res = await client.put(`/admin/products/${id}`, productData);

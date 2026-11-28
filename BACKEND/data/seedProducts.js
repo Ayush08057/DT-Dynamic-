@@ -20,13 +20,13 @@ export const seedProducts = [
     "category": "Google TVs",
     "screenSize": 65,
     "resolution": "3840 x 2160 (4K Ultra HD)",
-    "displayTech": "Quantum Dot QLED",
+    "displayTech": "Flagship Quantum Dot QLED (90% Gamut, 1.07B Colors)",
     "refreshRate": "120Hz DLG / MEMC Pro",
     "operatingSystem": "Google TV 5.0 (Android 14)",
     "ram": "2 GB",
     "rom": "32 GB",
     "processor": "Aura Vision Quad-Core AI Engine 64-bit",
-    "audioOutput": "60W Dolby Atmos Sound System",
+    "audioOutput": "20W Box Speakers with Dolby Vision & Dolby Atmos",
     "soundTechnology": "Dolby Atmos, DTS Virtual:X, Acoustic Spatial Audio",
     "speakerSystem": "2.2 Channel Integrated Subwoofer Array",
     "mrp": 89990,
@@ -45,9 +45,10 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-65qgt4k.webp",
       "front": "/images/televisions/dt-65qgt4k.webp",
-      "lifestyle": "/images/dt-65qgt4k-lifestyle.jpg",
-      "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-65qgt4k-front.jpg"
+      "lifestyle": "/images/televisions/dt-65qgt4k-lifestyle.webp",
+      "side": "/images/televisions/dt-tv-side-profile.webp",
+      "back": "/images/televisions/dt-tv-ports-panel.webp",
+      "brochure": "/images/brochures/dt-65qgt4k-brochure.webp"
     },
     "keyHighlights": [
       "Quantum Dot Color Palette with over 1.07 Billion Vivid Shades",
@@ -144,13 +145,13 @@ export const seedProducts = [
     "category": "Google TVs",
     "screenSize": 55,
     "resolution": "3840 x 2160 (4K Ultra HD)",
-    "displayTech": "Quantum Dot QLED",
+    "displayTech": "Flagship QLED Panel with 90% Color Gamut",
     "refreshRate": "60Hz Native with 120Hz MEMC",
-    "operatingSystem": "Google TV (Android 14)",
+    "operatingSystem": "Google TV 5.0 (Android 14)",
     "ram": "2 GB",
-    "rom": "16 GB",
+    "rom": "32 GB",
     "processor": "Quad-Core Cortex-A55 Graphic Processor",
-    "audioOutput": "40W Dolby Atmos Sound",
+    "audioOutput": "20W Box Speakers with Dolby Vision & Dolby Atmos",
     "soundTechnology": "Dolby Atmos, Surround Sound",
     "speakerSystem": "2.0 Channel Stereo Sound Box",
     "mrp": 64990,
@@ -169,9 +170,10 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-55qgt4k.webp",
       "front": "/images/televisions/dt-55qgt4k.webp",
-      "lifestyle": "/images/dt-55qgt4k.jpg",
-      "side": "/images/dt-65qgt4k-lifestyle.jpg",
-      "back": "/images/dt-55qgt4k.jpg"
+      "lifestyle": "/images/televisions/dt-55qgt4k-lifestyle.webp",
+      "side": "/images/televisions/dt-tv-side-profile.webp",
+      "back": "/images/televisions/dt-tv-ports-panel.webp",
+      "brochure": "/images/brochures/dt-55qgt4k-brochure.webp"
     },
     "keyHighlights": [
       "Stunning 4K QLED Display with Quantum Color Filter",
@@ -224,13 +226,13 @@ export const seedProducts = [
     "category": "WebOS TVs",
     "screenSize": 43,
     "resolution": "3840 x 2160 (4K Ultra HD)",
-    "displayTech": "QLED Panel",
+    "displayTech": "QLED Quantum Dot Panel",
     "refreshRate": "60Hz with TruMotion",
-    "operatingSystem": "LG WebOS TV Hub",
+    "operatingSystem": "WebOS TV Hub (with Magic Remote)",
     "ram": "1.5 GB",
     "rom": "8 GB",
     "processor": "Realtek Ultra 4K Engine",
-    "audioOutput": "30W Dolby Audio with Magic Sound Tuning",
+    "audioOutput": "20W Box Speakers (2x10W Audio)",
     "soundTechnology": "Dolby Audio, Virtual Surround Sound",
     "speakerSystem": "2.0 Channel Stereo Box",
     "mrp": 49990,
@@ -249,9 +251,10 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-43wb4k.webp",
       "front": "/images/televisions/dt-43wb4k.webp",
-      "lifestyle": "/images/dt-43wb4k.jpg",
-      "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-43wb4k.jpg"
+      "lifestyle": "/images/televisions/dt-43wb4k-lifestyle.webp",
+      "side": "/images/televisions/dt-tv-side-profile.webp",
+      "back": "/images/televisions/dt-tv-ports-panel.webp",
+      "brochure": "/images/brochures/dt-43wb4k-brochure.webp"
     },
     "keyHighlights": [
       "Licensed WebOS Hub with Content Dashboard",
@@ -295,12 +298,12 @@ export const seedProducts = [
     "category": "Google TVs",
     "screenSize": 43,
     "resolution": "3840 x 2160 (4K Ultra HD)",
-    "displayTech": "Quantum Dot QLED",
+    "displayTech": "Quantum Dot QLED (90% Color Gamut)",
     "refreshRate": "60Hz Dynamic Smoothing",
-    "operatingSystem": "Google TV (Android 14)",
-    "ram": "2 GB",
-    "rom": "16 GB",
-    "processor": "Quad-Core A55 Processor",
+    "operatingSystem": "Google TV 5.0 (Android 14)",
+    "ram": "1.5 GB",
+    "rom": "8 GB",
+    "processor": "Quad-Core Cortex-A55 Graphics Engine",
     "audioOutput": "30W Dolby Audio",
     "soundTechnology": "Dolby Audio, Clear Voice",
     "speakerSystem": "2.0 Channel Box Speakers",
@@ -320,9 +323,10 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-43gtvqfhd.webp",
       "front": "/images/televisions/dt-43gtvqfhd.webp",
-      "lifestyle": "/images/dt-43gtvqfhd.jpg",
-      "side": "/images/dt-65qgt4k-lifestyle.jpg",
-      "back": "/images/dt-43gtvqfhd.jpg"
+      "lifestyle": "/images/televisions/dt-43gtvqfhd-lifestyle.webp",
+      "side": "/images/televisions/dt-tv-side-profile.webp",
+      "back": "/images/televisions/dt-tv-ports-panel.webp",
+      "brochure": "/images/brochures/dt-43gtvqfhd-brochure.webp"
     },
     "keyHighlights": [
       "43-inch 4K Ultra HD QLED Vivid Matrix",
@@ -360,13 +364,13 @@ export const seedProducts = [
     "category": "Smart LED TVs",
     "screenSize": 43,
     "resolution": "1920 x 1080 (Full HD)",
-    "displayTech": "A+ Grade IPS LED Panel",
+    "displayTech": "BOE TFT-LCD Frameless Panel",
     "refreshRate": "60Hz",
-    "operatingSystem": "Cloud Smart OS (Android Based)",
-    "ram": "1 GB",
-    "rom": "8 GB",
-    "processor": "Dual-Core Multi-Thread CPU",
-    "audioOutput": "24W Box Speakers",
+    "operatingSystem": "Android 14 (Cloud TV UI)",
+    "ram": "512 MB",
+    "rom": "4 GB",
+    "processor": "Quad-Core ARM Cortex-A53",
+    "audioOutput": "24W Audio (2x12W Box Speakers)",
     "soundTechnology": "Stereo Surround Sound",
     "speakerSystem": "2.0 Channel",
     "mrp": 32990,
@@ -385,9 +389,10 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-43512.webp",
       "front": "/images/televisions/dt-43512.webp",
-      "lifestyle": "/images/dt-43512.jpg",
-      "side": "/images/dt-43wb4k.jpg",
-      "back": "/images/dt-43512.jpg"
+      "lifestyle": "/images/televisions/dt-43512-lifestyle.webp",
+      "side": "/images/televisions/dt-tv-side-profile.webp",
+      "back": "/images/televisions/dt-tv-ports-panel.webp",
+      "brochure": "/images/brochures/dt-43512-brochure.webp"
     },
     "keyHighlights": [
       "1080p Full HD Vivid IPS Grade Display",
@@ -422,11 +427,11 @@ export const seedProducts = [
     "resolution": "1366 x 768 (HD Ready)",
     "displayTech": "A+ Grade HD Panel",
     "refreshRate": "60Hz",
-    "operatingSystem": "Aura Cloud Smart OS",
-    "ram": "1 GB",
-    "rom": "8 GB",
-    "processor": "High-Efficiency Dual-Core Core",
-    "audioOutput": "20W Stereo Sound",
+    "operatingSystem": "Android 14 (GAYA UI)",
+    "ram": "512 MB",
+    "rom": "4 GB",
+    "processor": "Quad-Core A53 @ 1GHz Processor",
+    "audioOutput": "16W Audio (2x8W Stereo)",
     "soundTechnology": "Spatial Stereo",
     "speakerSystem": "2.0 Channel",
     "mrp": 19990,
@@ -445,9 +450,10 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-32512.webp",
       "front": "/images/televisions/dt-32512.webp",
-      "lifestyle": "/images/dt-32512.jpg",
-      "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-32512.jpg"
+      "lifestyle": "/images/televisions/dt-32512-lifestyle.webp",
+      "side": "/images/televisions/dt-tv-side-profile.webp",
+      "back": "/images/televisions/dt-tv-ports-panel.webp",
+      "brochure": "/images/brochures/dt-32512-brochure.webp"
     },
     "keyHighlights": [
       "Compact 32-inch High-Definition Panel with Wide Viewing Angle",
@@ -505,9 +511,9 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-24512.webp",
       "front": "/images/televisions/dt-24512.webp",
-      "lifestyle": "/images/dt-24512.jpg",
+      "lifestyle": "/images/televisions/dt-24512-lifestyle.webp",
       "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-24512.jpg"
+      "back": "/images/televisions/dt-24512-lifestyle.webp"
     },
     "keyHighlights": [
       "Compact 24-inch High-Definition Panel with 178° Viewing Angle",
@@ -564,9 +570,9 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-50qgt4k.webp",
       "front": "/images/televisions/dt-50qgt4k.webp",
-      "lifestyle": "/images/dt-50qgt4k.jpg",
+      "lifestyle": "/images/televisions/dt-50qgt4k-lifestyle.webp",
       "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-50qgt4k.jpg"
+      "back": "/images/televisions/dt-50qgt4k-lifestyle.webp"
     },
     "keyHighlights": [
       "Quantum Dot Color Engine with 1.07 Billion Colors",
@@ -623,9 +629,9 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-75qgt4k.webp",
       "front": "/images/televisions/dt-75qgt4k.webp",
-      "lifestyle": "/images/dt-75qgt4k.jpg",
+      "lifestyle": "/images/televisions/dt-75qgt4k-lifestyle.webp",
       "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-75qgt4k.jpg"
+      "back": "/images/televisions/dt-75qgt4k-lifestyle.webp"
     },
     "keyHighlights": [
       "Grand 75-inch Metal Alloy Borderless Screen",
@@ -682,9 +688,9 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-86qgt4k.webp",
       "front": "/images/televisions/dt-86qgt4k.webp",
-      "lifestyle": "/images/dt-86qgt4k.jpg",
+      "lifestyle": "/images/televisions/dt-86qgt4k-lifestyle.webp",
       "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-86qgt4k.jpg"
+      "back": "/images/televisions/dt-86qgt4k-lifestyle.webp"
     },
     "keyHighlights": [
       "Massive 86-inch Aviation Aluminum Unibody Architecture",
@@ -741,9 +747,9 @@ export const seedProducts = [
     "images": {
       "primary": "/images/televisions/dt-100qgt4k.webp",
       "front": "/images/televisions/dt-100qgt4k.webp",
-      "lifestyle": "/images/dt-100qgt4k.jpg",
+      "lifestyle": "/images/televisions/dt-100qgt4k-lifestyle.webp",
       "side": "/images/hero-banner.jpg",
-      "back": "/images/dt-100qgt4k.jpg"
+      "back": "/images/televisions/dt-100qgt4k-lifestyle.webp"
     },
     "keyHighlights": [
       "Immense 100-inch Commercial Grade QLED Panel",

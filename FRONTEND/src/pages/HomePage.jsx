@@ -39,7 +39,7 @@ export default function HomePage() {
       title: 'Architectural Living Room Setup',
       subtitle: 'Seamless Wall-Mounted Cinema',
       badge: 'Living Room Architecture',
-      image: '/images/dt-65qgt4k-lifestyle.jpg'
+      image: '/images/televisions/dt-65qgt4k-lifestyle.webp'
     },
     {
       id: 'front-display',
@@ -515,14 +515,14 @@ export default function HomePage() {
               className="glass-card rounded-[22px] overflow-hidden p-3 flex flex-col justify-between group"
             >
               {/* Media Container with Image */}
-              <div className="relative aspect-[16/10] bg-[#F8FAFF] rounded-2xl overflow-hidden flex items-center justify-center mb-3">
+              <div className="relative aspect-[16/10] bg-[#F8FAFF] rounded-2xl overflow-hidden flex items-center justify-center mb-3 p-2">
                 <span className={`absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider border backdrop-blur-md ${item.badgeColor}`}>
                   {item.badge}
                 </span>
                 <img
                   src={item.img}
                   alt={item.title}
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
 
@@ -765,7 +765,7 @@ export default function HomePage() {
           {/* Card 1 */}
           <div className="relative rounded-3xl overflow-hidden border border-white/95 bg-white/80 shadow-[0_12px_36px_rgba(23,107,255,0.06)] group min-h-[300px] flex flex-col justify-end p-6 sm:p-8">
             <img
-              src="/images/dt-55qgt4k.jpg"
+              src="/images/televisions/dt-55qgt4k-lifestyle.webp"
               alt="Living Room QLED Showcase"
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
             />
@@ -783,7 +783,7 @@ export default function HomePage() {
           {/* Card 2 */}
           <div className="relative rounded-3xl overflow-hidden border border-white/95 bg-white/80 shadow-[0_12px_36px_rgba(23,107,255,0.06)] group min-h-[300px] flex flex-col justify-end p-6 sm:p-8">
             <img
-              src="/images/dt-43wb4k.jpg"
+              src="/images/televisions/dt-43wb4k-lifestyle.webp"
               alt="Bedroom Smart TV"
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
             />
@@ -801,7 +801,7 @@ export default function HomePage() {
           {/* Card 3 */}
           <div className="relative rounded-3xl overflow-hidden border border-white/95 bg-white/80 shadow-[0_12px_36px_rgba(23,107,255,0.06)] group min-h-[300px] flex flex-col justify-end p-6 sm:p-8">
             <img
-              src="/images/dt-32512.jpg"
+              src="/images/televisions/dt-32512-lifestyle.webp"
               alt="Compact Value TV"
               className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
             />

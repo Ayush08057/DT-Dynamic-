@@ -5,6 +5,8 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import fs from 'fs';
+import path from 'path';
 import connectDB from './config/db.js';
 import { seedProducts, seedCategories } from './data/seedProducts.js';
 
@@ -16,7 +18,8 @@ const JWT_SECRET = process.env.JWT_SECRET || 'dt_aura_luxury_secret_key_2026_jwt
 
 // Middleware
 app.use(cors({ origin: '*' }));
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(morgan('dev'));
 
 // In-Memory Data Store (Provides guaranteed uptime & zero-dependency local demonstration)
@@ -525,6 +528,49 @@ app.patch('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
   });
 
   res.json({ success: true, message: `Order status updated to ${status}`, order });
+});
+
+// Dynamic Image Upload API (Base64 file upload from admin panel)
+app.post('/api/admin/upload-image', requireAdmin, (req, res) => {
+  try {
+    const { imageBase64, filename } = req.body;
+    if (!imageBase64) {
+      return res.status(400).json({ success: false, message: 'No image data provided' });
+    }
+
+    const matches = imageBase64.match(/^data:image\/([A-Za-z0-9+]+);base64,(.+)$/);
+    let buffer;
+    let ext = 'webp';
+
+    if (matches && matches.length === 3) {
+      ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+      buffer = Buffer.from(matches[2], 'base64');
+    } else {
+      buffer = Buffer.from(imageBase64, 'base64');
+    }
+
+    const uploadsDir = path.resolve('..', 'FRONTEND', 'public', 'images', 'uploads');
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+
+    const safeName = (filename ? filename.replace(/\.[^/.]+$/, "") : `aura_product_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const finalFilename = `${safeName}_${Date.now()}.${ext}`;
+    const filePath = path.join(uploadsDir, finalFilename);
+
+    fs.writeFileSync(filePath, buffer);
+
+    const publicUrl = `/images/uploads/${finalFilename}`;
+    res.json({
+      success: true,
+      url: publicUrl,
+      filename: finalFilename,
+      message: 'Image uploaded and published successfully!'
+    });
+  } catch (err) {
+    console.error('Upload Error:', err);
+    res.status(500).json({ success: false, message: 'Failed to process and save image' });
+  }
 });
 
 // Admin Product CRUD

@@ -74,9 +74,16 @@ export default function CartDrawer() {
               <div className="w-9 h-9 rounded-full bg-[#176BFF]/10 flex items-center justify-center text-[#176BFF]">
                 <ShoppingBag className="w-4.5 h-4.5" />
               </div>
-              <h2 className="text-base font-bold text-[#101B35] tracking-wide">
-                Your Shopping Bag ({totals.itemCount})
-              </h2>
+              <div>
+                <h2 className="text-base font-bold text-[#101B35] tracking-wide">
+                  Your Shopping Bag ({cart.length})
+                </h2>
+                {totals.totalUnits > cart.length && (
+                  <span className="text-[11px] text-[#64748B] font-medium block">
+                    {cart.length} {cart.length === 1 ? 'product' : 'products'} • {totals.totalUnits} total units
+                  </span>
+                )}
+              </div>
             </div>
             <button
               onClick={() => setCartDrawerOpen(false)}

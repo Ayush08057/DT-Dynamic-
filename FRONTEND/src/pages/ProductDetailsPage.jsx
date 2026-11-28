@@ -142,13 +142,17 @@ export default function ProductDetailsPage() {
       ];
     }
     // Televisions (Default)
-    return [
+    const tvViews = [
       { key: 'primary', label: 'Main Display', url: primaryUrl },
       { key: 'side', label: 'Slim Profile', url: imgs.side && imgs.side !== primaryUrl && !imgs.side.includes('hero-banner') ? imgs.side : '/images/televisions/dt-tv-side-profile.webp' },
       { key: 'ports', label: 'Ports & Rear', url: imgs.ports || '/images/televisions/dt-tv-ports-panel.webp' },
       { key: 'remote', label: 'Voice Remote', url: imgs.remote || '/images/televisions/dt-tv-magic-remote.webp' },
-      { key: 'lifestyle', label: 'Living Room', url: imgs.lifestyle && imgs.lifestyle !== primaryUrl ? imgs.lifestyle : '/images/dt-65qgt4k-lifestyle.jpg' }
+      { key: 'lifestyle', label: 'Living Room', url: imgs.lifestyle && imgs.lifestyle !== primaryUrl ? imgs.lifestyle : '/images/televisions/dt-65qgt4k-lifestyle.webp' }
     ];
+    if (imgs.brochure) {
+      tvViews.push({ key: 'brochure', label: 'Official Spec Sheet', url: imgs.brochure });
+    }
+    return tvViews;
   };
 
   const rawImagesList = getCategoryViews();

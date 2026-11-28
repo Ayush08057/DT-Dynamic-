@@ -63,7 +63,17 @@ export const useStore = create((set, get) => ({
     }
     const total = Math.max(0, subtotal - discount);
     const gstAmount = Math.round((total * 0.18) / 1.18);
-    return { subtotal, discount, total, gstAmount, itemCount: cart.reduce((sum, i) => sum + i.quantity, 0) };
+    const totalUnits = cart.reduce((sum, i) => sum + i.quantity, 0);
+    const productCount = cart.length;
+    return {
+      subtotal,
+      discount,
+      total,
+      gstAmount,
+      itemCount: productCount,
+      productCount,
+      totalUnits
+    };
   },
 
   // Wishlist
