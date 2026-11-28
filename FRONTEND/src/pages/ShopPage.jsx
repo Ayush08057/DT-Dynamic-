@@ -59,6 +59,7 @@ export default function ShopPage() {
     const star = searchParams.get('star');
     const maxP = searchParams.get('maxPrice');
     const os = searchParams.get('os');
+    const tech = searchParams.get('tech');
 
     if (cat) {
       setSelectedCategory(cat);
@@ -76,6 +77,12 @@ export default function ShopPage() {
       setSelectedType(type);
     } else {
       setSelectedType('all');
+    }
+
+    if (tech) {
+      setSelectedTech(tech);
+    } else {
+      setSelectedTech('all');
     }
 
     if (cap) {
@@ -137,7 +144,12 @@ export default function ShopPage() {
 
     // 2. Type Filter (Fully/Semi Automatic for Washers, Soundbar/Party/Tower for Audio)
     if (selectedType && selectedType !== 'all') {
-      result = result.filter(p => p.type && p.type.toLowerCase() === selectedType.toLowerCase());
+      const normSelected = selectedType.toLowerCase().replace(/[\s_]+/g, '-');
+      result = result.filter(p => p.type && (
+        p.type.toLowerCase() === normSelected ||
+        p.type.toLowerCase() === selectedType.toLowerCase() ||
+        p.type.toLowerCase().replace(/[\s_]+/g, '-') === normSelected
+      ));
     }
 
     // 3. Screen Size Filter (for TVs)
@@ -328,11 +340,11 @@ export default function ShopPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           
           {/* Title & Count Badge */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <h1 className="text-lg sm:text-xl font-black text-[#101B35] tracking-tight whitespace-nowrap">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <h1 className="text-base sm:text-xl font-black text-[#101B35] tracking-tight truncate">
               {getPageTitle()}
             </h1>
-            <span className="text-[11px] font-extrabold text-[#176BFF] bg-[#176BFF]/10 border border-[#176BFF]/20 px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-2xs">
+            <span className="text-[10.5px] sm:text-[11px] font-extrabold text-[#176BFF] bg-[#176BFF]/10 border border-[#176BFF]/20 px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-2xs shrink-0">
               {filteredProducts.length} Models
             </span>
           </div>

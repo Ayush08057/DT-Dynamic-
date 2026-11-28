@@ -29,7 +29,58 @@ export default function HomePage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [flagshipSlide, setFlagshipSlide] = useState(0);
   const navigate = useNavigate();
+
+  // 5 Distinct Luxury Perspectives for Flagship 65" QLED Showcase
+  const flagshipSlides = [
+    {
+      id: 'living-room',
+      title: 'Architectural Living Room Setup',
+      subtitle: 'Seamless Wall-Mounted Cinema',
+      badge: 'Living Room Architecture',
+      image: '/images/dt-65qgt4k-lifestyle.jpg'
+    },
+    {
+      id: 'front-display',
+      title: 'Flagship 4K Quantum Dot Display',
+      subtitle: '1.07 Billion Colors at 120Hz',
+      badge: 'Front 4K QLED Display',
+      image: '/images/televisions/dt-65qgt4k.webp'
+    },
+    {
+      id: 'slim-profile',
+      title: '2.5mm Aviation Unibody Chassis',
+      subtitle: 'Ultra-Slim Bezel Profile',
+      badge: 'Slim Profile & Metal Stand',
+      image: '/images/televisions/dt-tv-side-profile.webp'
+    },
+    {
+      id: 'ports-panel',
+      title: 'High-Speed HDMI 2.1 & eARC Hub',
+      subtitle: 'Full Connectivity Suite',
+      badge: 'Rear I/O Connectivity',
+      image: '/images/televisions/dt-tv-ports-panel.webp'
+    },
+    {
+      id: 'magic-remote',
+      title: 'Air Mouse Magic Voice Remote',
+      subtitle: 'Point, Click & One-Touch Hotkeys',
+      badge: 'Smart Remote Control',
+      image: '/images/televisions/dt-tv-magic-remote.webp'
+    }
+  ];
+
+  const nextFlagshipSlide = () => setFlagshipSlide(prev => (prev + 1) % flagshipSlides.length);
+  const prevFlagshipSlide = () => setFlagshipSlide(prev => (prev - 1 + flagshipSlides.length) % flagshipSlides.length);
+
+  // Auto-advance timer for flagship perspective showcase
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setFlagshipSlide(prev => (prev + 1) % flagshipSlides.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [flagshipSlides.length]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -203,10 +254,9 @@ export default function HomePage() {
           
           {/* Panoramic Daylight Luxury Showroom Canvas - Full Bleed Seamless Coverage */}
           <div className="absolute inset-0 z-10 w-full h-full overflow-hidden">
-            <picture className="w-full h-full block">
+            <picture key={activeSlide.id} className="w-full h-full block">
               <source media="(max-width: 639px)" srcSet={activeSlide.mobileImage} />
               <img
-                key={activeSlide.id}
                 src={activeSlide.image}
                 alt={activeSlide.titleLine1}
                 className="w-full h-full object-cover object-top sm:object-center scale-100 group-hover:scale-[1.02] transition-transform duration-1000 ease-out animate-in fade-in duration-700"
@@ -503,17 +553,21 @@ export default function HomePage() {
       {/* SECTION 4: FLAGSHIP 65" QLED PROMOTIONAL SHOWCASE */}
       {flagshipProduct && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl bg-white/80 backdrop-blur-2xl border border-white/95 overflow-hidden shadow-[0_20px_50px_rgba(23,107,255,0.08)] p-6 sm:p-10 lg:p-12">
+          <div className="relative rounded-3xl bg-gradient-to-br from-white/95 via-white/85 to-[#F0F6FF]/90 backdrop-blur-2xl border border-white/95 overflow-hidden shadow-[0_24px_60px_rgba(23,107,255,0.12),0_4px_20px_rgba(16,27,53,0.04)] p-6 sm:p-10 lg:p-12">
             
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Subtle Ambient Radial Lighting Background */}
+            <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[500px] h-[350px] bg-gradient-to-r from-[#D6AD55]/10 via-[#176BFF]/10 to-transparent rounded-full blur-[100px] pointer-events-none -z-10" />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               
+              {/* Left Column: Flagship Highlights & Spec Callouts */}
               <div className="lg:col-span-6 space-y-5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#176BFF]/10 text-[#176BFF] text-xs font-bold uppercase tracking-wider border border-[#176BFF]/20">
-                  <Star className="w-3.5 h-3.5 fill-current" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#D6AD55]/15 via-[#176BFF]/10 to-[#D6AD55]/15 text-[#B8903B] text-[11px] font-extrabold uppercase tracking-wider border border-[#D6AD55]/30 shadow-xs">
+                  <Star className="w-3.5 h-3.5 fill-current text-[#D6AD55]" />
                   <span>The Pinnacle of DT Aura Engineering</span>
                 </div>
 
-                <h3 className="text-2xl sm:text-4xl font-black text-[#101B35] leading-tight">
+                <h3 className="text-2xl sm:text-4xl font-black text-[#101B35] leading-tight tracking-tight">
                   {flagshipProduct.name}
                 </h3>
 
@@ -521,27 +575,28 @@ export default function HomePage() {
                   {flagshipProduct.heroHighlight}
                 </p>
 
-                {/* 4 Feature Callouts Grid */}
+                {/* 4 Interactive Feature Spec Callouts Grid */}
                 <div className="grid grid-cols-2 gap-3 py-1">
-                  <div className="p-3 rounded-2xl bg-[#F8FAFF] border border-white shadow-xs">
-                    <span className="text-[#176BFF] font-black text-base block">65" 4K UHD</span>
-                    <span className="text-[11px] text-[#64748B]">Quantum Dot QLED Panel</span>
+                  <div className="p-3.5 rounded-2xl bg-white/90 hover:bg-white border border-white shadow-[0_4px_14px_rgba(23,107,255,0.06)] hover:shadow-[0_8px_20px_rgba(23,107,255,0.12)] hover:scale-102 transition-all group">
+                    <span className="text-[#176BFF] font-black text-base block group-hover:translate-x-0.5 transition-transform">65" 4K UHD</span>
+                    <span className="text-[11px] text-[#64748B] mt-0.5 block">Quantum Dot QLED Panel</span>
                   </div>
-                  <div className="p-3 rounded-2xl bg-[#F8FAFF] border border-white shadow-xs">
-                    <span className="text-[#176BFF] font-black text-base block">60W RMS</span>
-                    <span className="text-[11px] text-[#64748B]">Integrated Dolby Atmos Soundbar</span>
+                  <div className="p-3.5 rounded-2xl bg-white/90 hover:bg-white border border-white shadow-[0_4px_14px_rgba(23,107,255,0.06)] hover:shadow-[0_8px_20px_rgba(23,107,255,0.12)] hover:scale-102 transition-all group">
+                    <span className="text-[#176BFF] font-black text-base block group-hover:translate-x-0.5 transition-transform">60W RMS</span>
+                    <span className="text-[11px] text-[#64748B] mt-0.5 block">Integrated Dolby Atmos Soundbar</span>
                   </div>
-                  <div className="p-3 rounded-2xl bg-[#F8FAFF] border border-white shadow-xs">
-                    <span className="text-[#176BFF] font-black text-base block">Google TV 5.0</span>
-                    <span className="text-[11px] text-[#64748B]">Android 14 with Hands-Free Mic</span>
+                  <div className="p-3.5 rounded-2xl bg-white/90 hover:bg-white border border-white shadow-[0_4px_14px_rgba(23,107,255,0.06)] hover:shadow-[0_8px_20px_rgba(23,107,255,0.12)] hover:scale-102 transition-all group">
+                    <span className="text-[#176BFF] font-black text-base block group-hover:translate-x-0.5 transition-transform">Google TV 5.0</span>
+                    <span className="text-[11px] text-[#64748B] mt-0.5 block">Android 14 with Hands-Free Mic</span>
                   </div>
-                  <div className="p-3 rounded-2xl bg-[#F8FAFF] border border-white shadow-xs">
-                    <span className="text-[#176BFF] font-black text-base block">120Hz MEMC</span>
-                    <span className="text-[11px] text-[#64748B]">Auto Low Latency Gaming Mode</span>
+                  <div className="p-3.5 rounded-2xl bg-white/90 hover:bg-white border border-white shadow-[0_4px_14px_rgba(23,107,255,0.06)] hover:shadow-[0_8px_20px_rgba(23,107,255,0.12)] hover:scale-102 transition-all group">
+                    <span className="text-[#176BFF] font-black text-base block group-hover:translate-x-0.5 transition-transform">120Hz MEMC</span>
+                    <span className="text-[11px] text-[#64748B] mt-0.5 block">Auto Low Latency Gaming Mode</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-5 pt-2">
+                {/* Pricing & Call To Action */}
+                <div className="flex flex-wrap items-center gap-4 sm:gap-6 pt-2">
                   <div>
                     <span className="text-2xl sm:text-3xl font-black text-[#101B35] block">
                       ₹{flagshipProduct.sellingPrice.toLocaleString('en-IN')}
@@ -552,19 +607,110 @@ export default function HomePage() {
                   </div>
                   <Link
                     to={`/product/${flagshipProduct.slug}`}
-                    className="btn-primary-blue px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
+                    className="btn-primary-blue px-6 sm:px-8 py-3 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-md hover:scale-105 transition-transform"
                   >
-                    Order Now &rarr;
+                    <span>Order Now</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    to={`/product/${flagshipProduct.slug}`}
+                    className="text-xs font-bold text-[#176BFF] hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Full Specifications &rarr;</span>
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-6">
-                <img
-                  src={flagshipProduct.images?.lifestyle || flagshipProduct.images?.primary}
-                  alt={flagshipProduct.name}
-                  className="rounded-2xl border border-white shadow-[0_15px_40px_rgba(23,107,255,0.12)] w-full object-cover max-h-[420px]"
-                />
+              {/* Right Column: Interactive Multi-Image Perspective Showcase */}
+              <div className="lg:col-span-6 space-y-3.5">
+                <div className="relative aspect-[16/11] rounded-3xl overflow-hidden border-2 border-white/95 shadow-[0_20px_50px_rgba(23,107,255,0.14)] bg-white group flex items-center justify-center p-3 sm:p-5">
+                  {/* Subtle Background Lighting Accent */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-[#F0F6FF] via-white to-[#F8FAFF] -z-10" />
+
+                  {/* Active Slide Image */}
+                  <img
+                    key={flagshipSlides[flagshipSlide].id}
+                    src={flagshipSlides[flagshipSlide].image}
+                    alt={flagshipSlides[flagshipSlide].title}
+                    className="w-full h-full object-contain rounded-2xl animate-in fade-in zoom-in-95 duration-500 select-none drop-shadow-md"
+                  />
+
+                  {/* Floating Perspective Badge (Top-Left) */}
+                  <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white/95 shadow-sm text-[10px] font-bold text-[#101B35]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#176BFF] animate-pulse" />
+                    <span>{flagshipSlides[flagshipSlide].badge}</span>
+                  </div>
+
+                  {/* Page Indicator Badge (Top-Right) */}
+                  <div className="absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-white/95 shadow-sm text-[9.5px] font-mono font-bold text-[#64748B]">
+                    0{flagshipSlide + 1} / 0{flagshipSlides.length}
+                  </div>
+
+                  {/* Prev / Next Floating Navigation Buttons */}
+                  <button
+                    onClick={prevFlagshipSlide}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-white shadow-[0_6px_16px_rgba(23,107,255,0.16)] text-[#101B35] hover:text-[#176BFF] flex items-center justify-center backdrop-blur-md transition-all hover:scale-110 active:scale-95"
+                    aria-label="Previous Perspective"
+                    title="Previous View"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={nextFlagshipSlide}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-white shadow-[0_6px_16px_rgba(23,107,255,0.16)] text-[#101B35] hover:text-[#176BFF] flex items-center justify-center backdrop-blur-md transition-all hover:scale-110 active:scale-95"
+                    aria-label="Next Perspective"
+                    title="Next View"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+
+                  {/* Progress Indicator Bar at Bottom of Stage */}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full border border-white/90 shadow-xs">
+                    {flagshipSlides.map((slide, idx) => (
+                      <button
+                        key={slide.id}
+                        onClick={() => setFlagshipSlide(idx)}
+                        aria-label={`View ${slide.badge}`}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          flagshipSlide === idx
+                            ? 'w-6 bg-[#176BFF]'
+                            : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Interactive Multi-View Thumbnails Strip ("like the pages are moved") */}
+                <div className="grid grid-cols-5 gap-2">
+                  {flagshipSlides.map((slide, idx) => {
+                    const isSelected = flagshipSlide === idx;
+                    return (
+                      <button
+                        key={slide.id}
+                        onClick={() => setFlagshipSlide(idx)}
+                        className={`relative aspect-square rounded-2xl overflow-hidden p-1 bg-white transition-all border-2 ${
+                          isSelected
+                            ? 'border-[#176BFF] ring-2 ring-[#176BFF]/20 shadow-[0_4px_14px_rgba(23,107,255,0.2)] scale-95'
+                            : 'border-slate-200/80 hover:border-slate-300 opacity-70 hover:opacity-100 hover:scale-102'
+                        }`}
+                        title={slide.title}
+                      >
+                        <img
+                          src={slide.image}
+                          alt={slide.badge}
+                          className="w-full h-full object-contain"
+                        />
+                        <span className={`absolute bottom-0 inset-x-0 text-[7px] sm:text-[7.5px] font-bold py-0.5 text-center truncate ${
+                          isSelected ? 'bg-[#176BFF] text-white' : 'bg-white/90 text-[#64748B]'
+                        }`}>
+                          {slide.badge.split(' ')[0]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
             </div>

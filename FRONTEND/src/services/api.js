@@ -37,7 +37,14 @@ export const api = {
         }
       }
       if (params.type) {
-        filtered = filtered.filter(p => p.type && p.type.toLowerCase() === params.type.toLowerCase());
+        const norm = params.type.toLowerCase().replace(/[\s_]+/g, '-');
+        filtered = filtered.filter(p => p.type && p.type.toLowerCase().replace(/[\s_]+/g, '-') === norm);
+      }
+      if (params.tech) {
+        filtered = filtered.filter(p => p.displayTech && p.displayTech.toLowerCase().includes(params.tech.toLowerCase()));
+      }
+      if (params.os) {
+        filtered = filtered.filter(p => p.operatingSystem && p.operatingSystem.toLowerCase().includes(params.os.toLowerCase()));
       }
       if (params.capacity) {
         filtered = filtered.filter(p => p.capacity !== undefined && Number(p.capacity) === Number(params.capacity));
@@ -184,6 +191,9 @@ export const api = {
       const res = await client.get(`/orders/track/${orderNumber}`);
       return res.data;
     } catch (e) {
+      if (e.response && (e.response.status === 404 || e.response.status === 400)) {
+        throw new Error(e.response.data?.message || 'Order not found with the provided details');
+      }
       return {
         success: true,
         order: {

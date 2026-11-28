@@ -54,9 +54,9 @@ let users = [
 ];
 
 let coupons = [
-  { code: "AURA10", discountType: "percentage", value: 10, minOrderValue: 20000, maxDiscount: 5000, isActive: true },
+  { code: "AURA10", discountType: "percentage", value: 10, minOrderValue: 20000, maxDiscount: 25000, isActive: true },
   { code: "FESTIVE2500", discountType: "fixed", value: 2500, minOrderValue: 35000, maxDiscount: 2500, isActive: true },
-  { code: "WELCOME5", discountType: "percentage", value: 5, minOrderValue: 10000, maxDiscount: 3000, isActive: true }
+  { code: "WELCOME5", discountType: "percentage", value: 5, minOrderValue: 10000, maxDiscount: 10000, isActive: true }
 ];
 
 let orders = [
@@ -473,8 +473,8 @@ app.post('/api/payments/verify', (req, res) => {
 
 // 7. Orders API
 app.get('/api/orders/track/:orderNumberOrId', (req, res) => {
-  const query = req.params.orderNumberOrId.trim();
-  const order = orders.find(o => o.orderNumber.toLowerCase() === query.toLowerCase() || o._id === query);
+  const query = (req.params.orderNumberOrId || '').trim();
+  const order = orders.find(o => (o.orderNumber && o.orderNumber.toLowerCase() === query.toLowerCase()) || o._id === query);
   if (!order) {
     return res.status(404).json({ success: false, message: 'Order not found with the provided details' });
   }

@@ -16,9 +16,15 @@ export default function TrackOrderPage() {
     setErrorMsg('');
     try {
       const res = await api.trackOrder(query);
-      setOrderData(res.order);
+      if (res && res.order) {
+        setOrderData(res.order);
+      } else {
+        setOrderData(null);
+        setErrorMsg("Order not found with the provided details. Please check your reference number.");
+      }
     } catch (err) {
-      setErrorMsg("Order not found. Please check your order reference number.");
+      setOrderData(null);
+      setErrorMsg(err.message || "Order not found with the provided details. Please check your reference number.");
     } finally {
       setLoading(false);
     }

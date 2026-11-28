@@ -26,6 +26,23 @@ export default function SearchModal() {
     return () => clearTimeout(timer);
   }, [query]);
 
+  // Handle Escape key and body scroll lock
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+    if (isSearchOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [isSearchOpen, setSearchOpen]);
+
   if (!isSearchOpen) return null;
 
   const handleSelect = (slug) => {
@@ -35,8 +52,13 @@ export default function SearchModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6 md:p-20 bg-[#101B35]/30 backdrop-blur-md">
-      <div className="max-w-2xl mx-auto bg-white/95 backdrop-blur-2xl border border-white/95 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6 md:p-20 bg-[#101B35]/40 backdrop-blur-md flex items-start justify-center"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setSearchOpen(false);
+      }}
+    >
+      <div className="max-w-2xl w-full mx-auto bg-white/95 backdrop-blur-2xl border border-white/95 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Search Header */}
         <div className="relative border-b border-slate-100 p-4 flex items-center">

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, Navigate } from 'react-router-dom';
 import { User, Package, MapPin, ShieldCheck, LogOut, Tv, ArrowRight } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
@@ -8,8 +8,7 @@ export default function AccountPage() {
   const navigate = useNavigate();
 
   if (!user) {
-    navigate('/login');
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   const handleLogout = () => {

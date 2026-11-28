@@ -7,6 +7,22 @@ export default function QuickViewModal() {
   const { quickViewProduct, setQuickViewProduct, addToCart, setCartDrawerOpen } = useStore();
   const navigate = useNavigate();
 
+  React.useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setQuickViewProduct(null);
+      }
+    };
+    if (quickViewProduct) {
+      window.addEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [quickViewProduct, setQuickViewProduct]);
+
   if (!quickViewProduct) return null;
 
   const product = quickViewProduct;
@@ -23,7 +39,12 @@ export default function QuickViewModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6 md:p-12 bg-[#101B35]/30 backdrop-blur-md flex items-center justify-center">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6 md:p-12 bg-[#101B35]/40 backdrop-blur-md flex items-center justify-center"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setQuickViewProduct(null);
+      }}
+    >
       <div className="relative bg-white/95 backdrop-blur-3xl border border-white/95 rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Close Button */}

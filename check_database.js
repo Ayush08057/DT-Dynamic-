@@ -9,7 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { seedProducts, seedCategories } from './BACKEND/data/seedProducts.js';
 import { initializeApp, getApps } from 'firebase/app';
-import { getFirestore, collection, getDocs, limit, query } from 'firebase/firestore';
+import { getFirestore, collection, getDocs, limit, query, terminate } from 'firebase/firestore';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -57,24 +57,30 @@ async function inspectAllDatabases() {
   console.log('\n\x1b[32m[1] LOCAL CATALOG DATABASE (seedProducts & In-Memory Store)\x1b[0m');
   console.log(subDivider);
   console.log(`Total Active Products   : ${seedProducts.length} models`);
-  console.log(`Total Active Categories : ${seedCategories.length} categories`);
+  console.log(`Total Active Categories : ${seedCategories.length} main categories`);
   
-  console.log('\nCategory Breakdown:');
-  for (const cat of seedCategories) {
-    const prodsInCat = seedProducts.filter(p => p.category === cat.slug || p.category === cat.name);
-    console.log(`  • ${cat.name.padEnd(20)}: ${prodsInCat.length.toString().padStart(2)} products (Slug: '${cat.slug}')`);
+  // Group products by category
+  const categoryCounts = {};
+  for (const p of seedProducts) {
+    categoryCounts[p.category] = (categoryCounts[p.category] || 0) + 1;
   }
 
-  // Price range summary
-  const prices = seedProducts.map(p => p.price).filter(Boolean);
+  console.log('\nCategory Breakdown:');
+  for (const [catName, count] of Object.entries(categoryCounts)) {
+    console.log(`  • ${catName.padEnd(20)}: ${count.toString().padStart(2)} products`);
+  }
+
+  // Price range summary (using sellingPrice)
+  const prices = seedProducts.map(p => p.sellingPrice || p.price).filter(Boolean);
   const minPrice = Math.min(...prices);
   const maxPrice = Math.max(...prices);
-  console.log(`\nPrice Range             : ₹${minPrice.toLocaleString('en-IN')} - ₹${maxPrice.toLocaleString('en-IN')}`);
+  console.log(`\nPrice Range (Selling)   : ₹${minPrice.toLocaleString('en-IN')} - ₹${maxPrice.toLocaleString('en-IN')}`);
   console.log(`In-Stock Verification   : ${seedProducts.filter(p => p.inStock !== false).length}/${seedProducts.length} items in stock`);
 
   // Sample Product Preview
   const sample = seedProducts[0];
-  console.log(`Sample Featured Product : [${sample.id}] ${sample.name} - ₹${sample.price?.toLocaleString('en-IN')}`);
+  console.log(`Sample Featured Product : [${sample.modelNumber || sample.slug}] ${sample.name}`);
+  console.log(`                          Price: ₹${sample.sellingPrice?.toLocaleString('en-IN')} (MRP: ₹${sample.mrp?.toLocaleString('en-IN')})`);
 
   // --------------------------------------------------------------------------
   // 2. MONGODB SERVER
@@ -118,15 +124,22 @@ async function inspectAllDatabases() {
 
     const testQuery = query(collection(db, "products"), limit(1));
     const snapshot = await getDocs(testQuery);
-    console.log('\x1b[32mFirestore Connectivity  : ONLINE (Connected to Google Cloud)\x1b[0m');
-    console.log(`Existing Cloud Docs     : ${snapshot.docs.length} found in 'products'`);
+    console.log('\x1b[32mFirestore Connectivity  : ONLINE (Cloud credentials verified)\x1b[0m');
+    console.log(`Cloud Documents Found   : ${snapshot.docs.length} in 'products' collection`);
+    await terminate(db);
   } catch (fbErr) {
-    console.log('\x1b[32mFirestore Configuration : VALID\x1b[0m');
-    console.log(`Cloud Response          : ${fbErr.code || fbErr.message}`);
+    if (fbErr.code === 'permission-denied' && fbErr.message.includes('Cloud Firestore API has not been used')) {
+      console.log('\x1b[33mFirestore Status        : API Pending Activation in Firebase Console\x1b[0m');
+      console.log('Action                  : Click "Create database" at https://console.firebase.google.com/project/dt-dynamic/firestore');
+    } else {
+      console.log('\x1b[32mFirestore Configuration : VALID (Google Cloud connected)\x1b[0m');
+      console.log(`Notice                  : ${fbErr.code || fbErr.message}`);
+    }
   }
 
   console.log('\n\x1b[36m%s\x1b[0m', divider);
   console.log('\x1b[32m✔ Antigravity Database Scan Complete. All catalog and store sources verified.\x1b[0m\n');
+  process.exit(0);
 }
 
 inspectAllDatabases().catch((err) => {

@@ -55,6 +55,7 @@ export default function ProductDetailsPage() {
   useEffect(() => {
     const fetchProduct = async () => {
       setLoading(true);
+      setActiveImage('primary');
       window.scrollTo(0, 0);
       try {
         const res = await api.getProduct(slug);
@@ -103,15 +104,64 @@ export default function ProductDetailsPage() {
   const isWishlisted = wishlist.some(i => i._id === product._id);
   const isCompared = compareList.some(i => i._id === product._id);
 
-  // Dedicated Product Gallery with distinct views
-  const imagesList = [
-    { key: 'primary', label: 'Main View', url: product.images?.primary },
-    { key: 'front', label: 'Front Profile', url: product.images?.front || product.images?.primary },
-    { key: 'lifestyle', label: 'Studio Showcase', url: product.images?.lifestyle || product.images?.primary },
-    { key: 'side', label: 'Detail View', url: product.images?.side || product.images?.primary }
-  ].filter((img, idx, arr) => idx === 0 || Boolean(img.url));
+  // Amazon & Flipkart Standard Product Inspection Views
+  // Structured specifically per electronics/appliance category with zero duplicates
+  const getCategoryViews = () => {
+    const cat = (product.category || '').toLowerCase();
+    const imgs = product.images || {};
+    const primaryUrl = imgs.primary || product.image || '/images/televisions/dt-65qgt4k.webp';
 
-  const currentImageUrl = product.images?.[activeImage] || product.images?.primary;
+    if (cat.includes('ac') || cat.includes('air')) {
+      return [
+        { key: 'primary', label: 'Indoor Unit', url: primaryUrl },
+        { key: 'side', label: 'Airflow Angle', url: imgs.side && imgs.side !== primaryUrl ? imgs.side : '/images/air-conditioners/dt-ac-gold-luxury.jpg' },
+        { key: 'outdoor', label: 'Outdoor Unit', url: imgs.outdoor || '/images/air-conditioners/dt-ac-outdoor-unit.webp' },
+        { key: 'lifestyle', label: 'Room Setup', url: imgs.lifestyle && imgs.lifestyle !== primaryUrl ? imgs.lifestyle : '/images/carousel-ac.jpg' }
+      ];
+    }
+    if (cat.includes('wash')) {
+      return [
+        { key: 'primary', label: 'Front View', url: primaryUrl },
+        { key: 'drum', label: 'Drum & Steam', url: imgs.drum || '/images/washing-machines/dt-wm-drum-steam.webp' },
+        { key: 'panel', label: 'Control Dial', url: imgs.panel || '/images/washing-machines/dt-wm-control-panel.webp' },
+        { key: 'lifestyle', label: 'Laundry Room', url: imgs.lifestyle && imgs.lifestyle !== primaryUrl ? imgs.lifestyle : '/images/carousel-washing-machine.jpg' }
+      ];
+    }
+    if (cat.includes('refrig') || cat.includes('fridge')) {
+      return [
+        { key: 'primary', label: 'Front View', url: primaryUrl },
+        { key: 'interior', label: 'Open Interior', url: imgs.interior || '/images/refrigerators/dt-rf-interior-open.webp' },
+        { key: 'lifestyle', label: 'Kitchen Setup', url: imgs.lifestyle && imgs.lifestyle !== primaryUrl ? imgs.lifestyle : '/images/carousel-refrigerator.jpg' }
+      ];
+    }
+    if (cat.includes('audio') || cat.includes('sound')) {
+      return [
+        { key: 'primary', label: 'Soundstage', url: primaryUrl },
+        { key: 'side', label: 'Side & Subwoofer', url: imgs.side && imgs.side !== primaryUrl ? imgs.side : '/images/audio-soundbar.jpg' },
+        { key: 'lifestyle', label: 'Cinema Setup', url: imgs.lifestyle && imgs.lifestyle !== primaryUrl ? imgs.lifestyle : '/images/carousel-soundbar.jpg' }
+      ];
+    }
+    // Televisions (Default)
+    return [
+      { key: 'primary', label: 'Main Display', url: primaryUrl },
+      { key: 'side', label: 'Slim Profile', url: imgs.side && imgs.side !== primaryUrl && !imgs.side.includes('hero-banner') ? imgs.side : '/images/televisions/dt-tv-side-profile.webp' },
+      { key: 'ports', label: 'Ports & Rear', url: imgs.ports || '/images/televisions/dt-tv-ports-panel.webp' },
+      { key: 'remote', label: 'Voice Remote', url: imgs.remote || '/images/televisions/dt-tv-magic-remote.webp' },
+      { key: 'lifestyle', label: 'Living Room', url: imgs.lifestyle && imgs.lifestyle !== primaryUrl ? imgs.lifestyle : '/images/dt-65qgt4k-lifestyle.jpg' }
+    ];
+  };
+
+  const rawImagesList = getCategoryViews();
+  // Strictly deduplicate URLs so every view is 100% distinct and authentic
+  const seenUrls = new Set();
+  const imagesList = rawImagesList.filter(img => {
+    if (!img.url || seenUrls.has(img.url)) return false;
+    seenUrls.add(img.url);
+    return true;
+  });
+
+  const activeImageData = imagesList.find(img => img.key === activeImage) || imagesList[0];
+  const currentImageUrl = activeImageData?.url || product.images?.primary;
 
   const getCategoryInfo = () => {
     const cat = product.category?.toLowerCase() || '';
@@ -232,21 +282,38 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Thumbnails Row */}
-          <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
-            {imagesList.map((img, i) => (
-              <button
-                key={img.key + i}
-                onClick={() => setActiveImage(img.key)}
-                className={`relative w-20 h-20 rounded-2xl overflow-hidden border-2 transition-all shrink-0 bg-white p-1 ${
-                  activeImage === img.key ? 'border-[#176BFF] scale-95 shadow-[0_6px_20px_rgba(23,107,255,0.2)]' : 'border-slate-200/80 opacity-70 hover:opacity-100'
-                }`}
-              >
-                <img src={img.url} alt={img.label} className="w-full h-full object-contain" />
-                <span className="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-sm text-[8px] font-bold text-center text-[#101B35] py-0.5 truncate">
-                  {img.label}
-                </span>
-              </button>
-            ))}
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between text-[11px] text-[#64748B] font-medium px-1">
+              <span className="flex items-center gap-1.5 font-bold text-[#101B35]">
+                <Sparkles className="w-3.5 h-3.5 text-[#176BFF]" />
+                Multi-Angle Inspection ({imagesList.length} Views)
+              </span>
+              <span className="text-[10px] text-slate-400">Click angle to inspect</span>
+            </div>
+
+            <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none pt-0.5">
+              {imagesList.map((img, i) => {
+                const isSelected = activeImage === img.key || (!imagesList.some(item => item.key === activeImage) && i === 0);
+                return (
+                  <button
+                    key={img.key + i}
+                    onClick={() => setActiveImage(img.key)}
+                    className={`relative w-20 h-20 sm:w-22 sm:h-22 rounded-2xl overflow-hidden transition-all shrink-0 bg-white p-1.5 border-2 ${
+                      isSelected
+                        ? 'border-[#176BFF] ring-2 ring-[#176BFF]/20 shadow-[0_6px_18px_rgba(23,107,255,0.22)] scale-95'
+                        : 'border-slate-200/80 hover:border-slate-300 opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={img.url} alt={img.label} className="w-full h-full object-contain" />
+                    <span className={`absolute bottom-0 inset-x-0 backdrop-blur-md text-[8px] font-bold text-center py-0.5 truncate border-t ${
+                      isSelected ? 'bg-[#176BFF] text-white border-[#176BFF]' : 'bg-white/95 text-[#101B35] border-slate-100'
+                    }`}>
+                      {img.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
