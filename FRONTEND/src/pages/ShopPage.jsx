@@ -847,23 +847,8 @@ export default function ShopPage() {
       {/* Dynamic Sliding Offers Ticker */}
       <OffersTicker />
       
-      {/* 1. Category Switcher Tabs & Back Navigation */}
+      {/* 1. Category Switcher Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-        <button
-          onClick={() => {
-            if (window.history.length > 1) {
-              navigate(-1);
-            } else {
-              navigate('/');
-            }
-          }}
-          className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap bg-white/90 text-[#101B35] hover:text-[#176BFF] hover:bg-white border border-white/95 shadow-xs hover:shadow-md transition-all shrink-0 hover:scale-105 active:scale-95 group"
-          title="Go Back"
-        >
-          <ArrowLeft className="w-4 h-4 text-[#176BFF] group-hover:-translate-x-0.5 transition-transform" />
-          <span>Back</span>
-        </button>
-
         {categoryTabs.map(tab => {
           const Icon = tab.icon;
           const isActive = selectedCategory.toLowerCase() === tab.key.toLowerCase();
@@ -1005,7 +990,7 @@ export default function ShopPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
         
         {/* SIDEBAR FILTERS (DESKTOP) */}
-        <aside className="hidden lg:block space-y-5 bg-white/95 backdrop-blur-xl border border-slate-200/90 p-6 rounded-3xl shadow-[0_10px_28px_rgba(16,27,53,0.06)] h-fit sticky top-24">
+        <aside className="hidden lg:block space-y-5 bg-white/95 backdrop-blur-xl border border-slate-200/90 p-6 rounded-3xl shadow-[0_10px_28px_rgba(16,27,53,0.06)] h-fit lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#101B35] flex items-center gap-2">
               <Filter className="w-4 h-4 text-[#176BFF]" />

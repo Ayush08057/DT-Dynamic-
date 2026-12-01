@@ -12,7 +12,8 @@ export default function WishlistPage() {
       navigate('/login', {
         state: {
           from: window.location.pathname + window.location.search,
-          authNotice: 'Please sign in or register to add products to your cart.'
+          authNotice: 'Please sign in to move this item to your bag.',
+          pendingCartItem: { product, quantity: 1 }
         }
       });
       return;

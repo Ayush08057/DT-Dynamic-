@@ -210,40 +210,48 @@ export default function HomePage() {
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-r from-[#8BC5FF]/30 via-[#176BFF]/15 to-[#8BC5FF]/30 rounded-full blur-[140px] pointer-events-none -z-10" />
 
         {/* Crisp High-Contrast HD Television Hero Canvas */}
-        <div className="relative w-full h-[500px] sm:h-[520px] md:h-[560px] lg:h-[600px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex items-center justify-center">
+        <div className="relative w-full sm:h-[520px] md:h-[560px] lg:h-[600px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex flex-col sm:flex-row sm:items-center sm:justify-center">
           
-          {/* Full-Scene HD Television Showroom Stage (Smooth, Crisp, Zero Blur) */}
-          <div className="absolute inset-0 z-10 w-full h-full overflow-hidden bg-gradient-to-br from-[#DCE5F4] via-[#E8EFFA] to-[#CFDDF2]">
-            {/* Desktop & Tablet: Smooth uncropped HD widescreen showroom */}
+          {/* Mobile-Only Responsive Top TV Stage (Uncropped, Zero HUD Overlap) */}
+          <div className="sm:hidden relative w-full aspect-[16/10] overflow-hidden bg-[#DCE5F4]">
             <img
               src={activeSlide.image}
               alt={activeSlide.titleLine1}
-              className="hidden sm:block relative z-10 w-full h-full object-contain object-center transition-opacity duration-500 ease-out"
+              className="w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
             />
-
-            {/* Mobile: Portrait hero or uncropped HD widescreen showroom */}
-            {activeSlide.hasPortraitMobile ? (
-              <img
-                src={activeSlide.mobileImage}
-                alt={activeSlide.titleLine1}
-                className="sm:hidden relative z-10 w-full h-full object-cover object-top transition-opacity duration-500 ease-out"
-              />
-            ) : (
-              <div className="sm:hidden relative z-10 w-full h-full flex items-start justify-center pt-5 pb-44 px-3">
-                <img
-                  src={activeSlide.mobileImage}
-                  alt={activeSlide.titleLine1}
-                  className="w-full h-full object-contain object-center rounded-2xl shadow-[0_16px_36px_rgba(16,27,53,0.22)] transition-opacity duration-500 ease-out"
-                />
-              </div>
-            )}
-
-            {/* Subtle edge contrast only behind the left HUD card; keep TV screen crystal clear */}
-            <div className="hidden sm:block absolute inset-y-0 left-0 w-2/5 z-10 bg-gradient-to-r from-[#DCE5F4]/45 via-transparent to-transparent pointer-events-none" />
+            {/* Mobile Prev / Next Arrows */}
+            <button
+              type="button"
+              onClick={prevSlide}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 border border-slate-200 text-[#101B35] flex items-center justify-center shadow-md"
+              aria-label="Previous Showcase"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={nextSlide}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 border border-slate-200 text-[#101B35] flex items-center justify-center shadow-md"
+              aria-label="Next Showcase"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
 
-          {/* COMPACT SLEEK TEXT CLUSTER (Responsive: Bottom-pinned on mobile for clear product view, centered floating glass HUD on desktop) */}
-          <div className="absolute inset-x-2.5 bottom-7 sm:bottom-0 sm:top-0 sm:left-0 sm:right-auto z-20 flex items-end sm:items-center p-0 sm:pl-12 lg:pl-14 sm:max-w-md lg:max-w-[420px]">
+          {/* Desktop & Tablet Full-Scene HD Television Showroom Stage */}
+          <div className="hidden sm:block absolute inset-0 z-10 w-full h-full overflow-hidden bg-gradient-to-br from-[#DCE5F4] via-[#E8EFFA] to-[#CFDDF2]">
+            <img
+              src={activeSlide.image}
+              alt={activeSlide.titleLine1}
+              className="relative z-10 w-full h-full object-contain object-center transition-opacity duration-500 ease-out"
+            />
+
+            {/* Subtle edge contrast only behind the left HUD card; keep TV screen crystal clear */}
+            <div className="absolute inset-y-0 left-0 w-2/5 z-10 bg-gradient-to-r from-[#DCE5F4]/45 via-transparent to-transparent pointer-events-none" />
+          </div>
+
+          {/* COMPACT SLEEK TEXT CLUSTER (Stacked cleanly below TV on mobile, floating glass HUD on desktop) */}
+          <div className="relative sm:absolute sm:inset-x-auto sm:bottom-0 sm:top-0 sm:left-0 z-20 flex items-end sm:items-center p-3 sm:p-0 sm:pl-12 lg:pl-14 sm:max-w-md lg:max-w-[420px]">
             <div className="w-full sm:w-auto interactive-glass space-y-1.5 sm:space-y-3 bg-white/90 sm:bg-white/85 backdrop-blur-2xl p-3 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/95 shadow-[0_15px_40px_rgba(23,107,255,0.12)] animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-left-4 duration-300">
               
               {/* Compact Badge */}

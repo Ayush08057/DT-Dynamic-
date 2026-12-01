@@ -15,11 +15,27 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { login } = useStore();
+  const { login, addToCart, setCartDrawerOpen } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const authNotice = location.state?.authNotice;
   const redirectTarget = location.state?.from;
+  const pendingCartItem = location.state?.pendingCartItem;
+
+  const completeCustomerAuth = (user, token) => {
+    login(user, token);
+    if (pendingCartItem?.product) {
+      addToCart(pendingCartItem.product, pendingCartItem.quantity || 1);
+      if (pendingCartItem.goToCheckout) {
+        navigate('/checkout', { replace: true });
+        return;
+      }
+      setCartDrawerOpen(true);
+      navigate(redirectTarget || '/shop', { replace: true });
+      return;
+    }
+    navigate(redirectTarget || '/account', { replace: true });
+  };
 
   const handleChange = (e) => {
     let { name, value } = e.target;
@@ -55,15 +71,14 @@ export default function LoginPage() {
     try {
       if (isRegister) {
         const res = await api.register(formData.name, formData.email, formData.password, formData.phone);
-        login(res.user, res.token);
-        navigate(redirectTarget || '/account', { replace: true });
+        completeCustomerAuth(res.user, res.token);
       } else {
         const res = await api.login(formData.email, formData.password);
-        login(res.user, res.token);
         if (res.user?.role === 'admin') {
+          login(res.user, res.token);
           navigate('/admin', { replace: true });
         } else {
-          navigate(redirectTarget || '/account', { replace: true });
+          completeCustomerAuth(res.user, res.token);
         }
       }
     } catch (err) {
@@ -92,8 +107,7 @@ export default function LoginPage() {
     setErrorMsg('');
     try {
       const res = await api.login('vikram@example.com', 'Customer@123');
-      login(res.user, res.token);
-      navigate('/account');
+      completeCustomerAuth(res.user, res.token);
     } catch (err) {
       setErrorMsg(err.response?.data?.message || err.message || 'Customer login failed');
     } finally {

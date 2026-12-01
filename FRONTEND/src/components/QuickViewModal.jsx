@@ -33,7 +33,8 @@ export default function QuickViewModal() {
       navigate('/login', {
         state: {
           from: window.location.pathname + window.location.search,
-          authNotice: 'Please sign in or register to add products to your cart.'
+          authNotice: 'Please sign in to add this item to your bag.',
+          pendingCartItem: { product, quantity: 1 }
         }
       });
       return;
