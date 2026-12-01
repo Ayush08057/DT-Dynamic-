@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { ChevronUp, MessageCircle, ArrowLeft } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -29,6 +29,7 @@ import CategoryManagement from './admin/CategoryManagement';
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
   const isHomePage = location.pathname === '/';
   const isAdminRoute = location.pathname.startsWith('/admin');
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -41,10 +42,27 @@ export default function App() {
     }
   };
 
-  // Scroll to top on every route change so clicking footer links directly goes to the item
+  // Save scroll position for current route & restore on Back (POP); scroll to top on forward navigation
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [location.pathname, location.search]);
+    const key = `dt_scroll_${location.key || location.pathname + location.search}`;
+    if (navigationType === 'POP') {
+      const savedY = Number(sessionStorage.getItem(key) || 0);
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, left: 0, behavior: 'instant' });
+      });
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+
+    const saveScroll = () => {
+      sessionStorage.setItem(key, String(window.scrollY));
+    };
+    window.addEventListener('scroll', saveScroll, { passive: true });
+    return () => {
+      saveScroll();
+      window.removeEventListener('scroll', saveScroll);
+    };
+  }, [location.key, location.pathname, location.search, navigationType]);
 
   useEffect(() => {
     const handleScroll = () => {

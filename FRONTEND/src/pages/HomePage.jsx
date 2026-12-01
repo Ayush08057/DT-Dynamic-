@@ -212,39 +212,28 @@ export default function HomePage() {
         {/* Crisp High-Contrast HD Television Hero Canvas */}
         <div className="relative w-full h-[500px] sm:h-[520px] md:h-[560px] lg:h-[600px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex items-center justify-center">
           
-          {/* Full-Scene HD Television Showroom Stage */}
-          <div className="absolute inset-0 z-10 w-full h-full overflow-hidden">
-            {/* Ambient blurred showroom fill so there is never a plain background */}
+          {/* Full-Scene HD Television Showroom Stage (Smooth, Crisp, Zero Blur) */}
+          <div className="absolute inset-0 z-10 w-full h-full overflow-hidden bg-gradient-to-br from-[#DCE5F4] via-[#E8EFFA] to-[#CFDDF2]">
+            {/* Desktop & Tablet: Smooth uncropped HD widescreen showroom */}
             <img
-              src={activeSlide.image}
-              alt=""
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-75 pointer-events-none"
-            />
-
-            {/* Desktop & Tablet: Uncropped HD widescreen showroom over ambient room backdrop */}
-            <img
-              key={`${activeSlide.id}-desktop`}
               src={activeSlide.image}
               alt={activeSlide.titleLine1}
-              className="hidden sm:block relative z-10 w-full h-full object-contain object-center animate-in fade-in duration-500"
+              className="hidden sm:block relative z-10 w-full h-full object-contain object-center transition-opacity duration-500 ease-out"
             />
 
-            {/* Mobile: Portrait hero or uncropped HD widescreen showroom over ambient room backdrop */}
+            {/* Mobile: Portrait hero or uncropped HD widescreen showroom */}
             {activeSlide.hasPortraitMobile ? (
               <img
-                key={`${activeSlide.id}-mobile-portrait`}
                 src={activeSlide.mobileImage}
                 alt={activeSlide.titleLine1}
-                className="sm:hidden relative z-10 w-full h-full object-cover object-top animate-in fade-in duration-500"
+                className="sm:hidden relative z-10 w-full h-full object-cover object-top transition-opacity duration-500 ease-out"
               />
             ) : (
               <div className="sm:hidden relative z-10 w-full h-full flex items-start justify-center pt-5 pb-44 px-3">
                 <img
-                  key={`${activeSlide.id}-mobile-landscape`}
                   src={activeSlide.mobileImage}
                   alt={activeSlide.titleLine1}
-                  className="w-full h-full object-contain object-center rounded-2xl shadow-[0_16px_36px_rgba(16,27,53,0.28)] animate-in fade-in duration-500"
+                  className="w-full h-full object-contain object-center rounded-2xl shadow-[0_16px_36px_rgba(16,27,53,0.22)] transition-opacity duration-500 ease-out"
                 />
               </div>
             )}
