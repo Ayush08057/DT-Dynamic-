@@ -28,6 +28,7 @@ export default function ShopPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -56,12 +57,16 @@ export default function ShopPage() {
     };
   }, [mobileFilterOpen]);
 
-  // Load catalog on mount
+  // Load catalog & categories on mount
   useEffect(() => {
     const fetchCatalog = async () => {
       setLoading(true);
-      const res = await api.getProducts();
+      const [res, catRes] = await Promise.all([
+        api.getProducts(),
+        api.getCategories()
+      ]);
       setProducts(res.products || []);
+      setCategories(catRes.categories || []);
       setLoading(false);
     };
     fetchCatalog();
@@ -312,11 +317,38 @@ export default function ShopPage() {
 
   const categoryTabs = [
     { key: 'all', label: 'All Products', icon: Sparkles, count: products.length },
-    { key: 'TV', label: 'Televisions', icon: Tv, count: products.filter(p => p.screenSize).length },
-    { key: 'Washing', label: 'Washing Machines', icon: Waves, count: products.filter(p => p.category === 'Washing').length },
-    { key: 'Refrigerator', label: 'Refrigerators', icon: Snowflake, count: products.filter(p => p.category === 'Refrigerator').length },
-    { key: 'Audio', label: 'Audio & Sound', icon: Volume2, count: products.filter(p => p.category === 'Audio').length },
-    { key: 'AC', label: 'Air Conditioners', icon: Wind, count: products.filter(p => p.category === 'AC').length }
+    ...(categories.length > 0
+      ? categories.map((cat) => {
+          const cSlug = (cat.slug || '').toLowerCase();
+          const cName = (cat.name || '').toLowerCase();
+          const key = cSlug === 'televisions' ? 'TV'
+            : cSlug === 'washing-machines' ? 'Washing'
+            : cSlug === 'refrigerators' ? 'Refrigerator'
+            : cSlug === 'audio' ? 'Audio'
+            : cSlug === 'air-conditioners' ? 'AC'
+            : cat.name;
+          const icon = key === 'TV' ? Tv
+            : key === 'Washing' ? Waves
+            : key === 'Refrigerator' ? Snowflake
+            : key === 'Audio' ? Volume2
+            : key === 'AC' ? Wind
+            : Layers;
+          const count = products.filter(p => {
+            const pCat = (p.category || '').toLowerCase();
+            if (key === 'TV') {
+              return p.screenSize !== undefined || ['google tvs', 'qled tvs', 'webos tvs', 'smart led tvs', 'led tv', 'televisions', 'tv'].includes(pCat);
+            }
+            return pCat.includes(key.toLowerCase()) || pCat.includes(cName) || cName.includes(pCat);
+          }).length;
+          return { key, label: cat.name, icon, count };
+        })
+      : [
+          { key: 'TV', label: 'Televisions', icon: Tv, count: products.filter(p => p.screenSize).length },
+          { key: 'Washing', label: 'Washing Machines', icon: Waves, count: products.filter(p => p.category === 'Washing').length },
+          { key: 'Refrigerator', label: 'Refrigerators', icon: Snowflake, count: products.filter(p => p.category === 'Refrigerator').length },
+          { key: 'Audio', label: 'Audio & Sound', icon: Volume2, count: products.filter(p => p.category === 'Audio').length },
+          { key: 'AC', label: 'Air Conditioners', icon: Wind, count: products.filter(p => p.category === 'AC').length }
+        ])
   ];
 
   // Quick budget price brackets (moved professionally from footer into filters)
@@ -857,8 +889,8 @@ export default function ShopPage() {
         })}
       </div>
 
-      {/* 2. Sticky Header with In-Place Search Bar & Category Title (Pinned for Easy Browsing) */}
-      <div className="sticky top-[96px] sm:top-[104px] z-30 py-2.5 px-3 sm:px-5 rounded-2xl bg-white/90 backdrop-blur-2xl border border-white/95 shadow-[0_10px_30px_rgba(23,107,255,0.08)]">
+      {/* 2. Sticky Header with In-Place Search Bar & Category Title (Pinned at Top) */}
+      <div className="sticky top-2 sm:top-3 z-40 py-2.5 px-3 sm:px-5 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-[0_14px_34px_rgba(16,27,53,0.12)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           
           {/* Title & Count Badge */}
@@ -973,7 +1005,7 @@ export default function ShopPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
         
         {/* SIDEBAR FILTERS (DESKTOP) */}
-        <aside className="hidden lg:block space-y-5 bg-white/80 backdrop-blur-xl border border-white/95 p-6 rounded-3xl shadow-xs h-fit sticky top-28">
+        <aside className="hidden lg:block space-y-5 bg-white/95 backdrop-blur-xl border border-slate-200/90 p-6 rounded-3xl shadow-[0_10px_28px_rgba(16,27,53,0.06)] h-fit sticky top-24">
           <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#101B35] flex items-center gap-2">
               <Filter className="w-4 h-4 text-[#176BFF]" />

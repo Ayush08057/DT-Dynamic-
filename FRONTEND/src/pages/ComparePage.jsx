@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Scale, X, Check, ShoppingBag, Plus, ArrowRight } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { api } from '../services/api';
 
 export default function ComparePage() {
-  const { compareList, removeFromCompare, clearCompare, addToCompare, addToCart, setCartDrawerOpen } = useStore();
+  const { user, compareList, removeFromCompare, clearCompare, addToCompare, addToCart, setCartDrawerOpen } = useStore();
+  const navigate = useNavigate();
   const [allProducts, setAllProducts] = useState([]);
   const [highlightDiffs, setHighlightDiffs] = useState(false);
 
@@ -22,6 +23,15 @@ export default function ComparePage() {
   };
 
   const handleAddToCart = (product) => {
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: window.location.pathname + window.location.search,
+          authNotice: 'Please sign in or register to add products to your cart.'
+        }
+      });
+      return;
+    }
     addToCart(product, 1);
     setCartDrawerOpen(true);
   };

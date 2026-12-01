@@ -343,7 +343,6 @@ export default function Footer() {
                   { label: 'Track Live Order', to: '/track-order', highlight: true },
                   { label: 'Schedule Installation', to: '/installation' },
                   { label: '2-Year Warranty Portal', to: '/warranty' },
-                  { label: 'Compare Specs', to: '/compare' },
                   { label: 'VIP Launch Offers', to: '/shop' }
                 ].map((item, idx) => (
                   <li key={idx}>

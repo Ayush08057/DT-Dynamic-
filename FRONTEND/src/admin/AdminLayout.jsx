@@ -6,6 +6,7 @@ import {
   ShoppingBag,
   Tag,
   Users,
+  Layers,
   LogOut,
   ExternalLink,
   ShieldAlert
@@ -23,7 +24,7 @@ export default function AdminLayout() {
         <ShieldAlert className="w-12 h-12 text-red-500 mx-auto" />
         <h2 className="text-xl font-bold text-[#101B35]">Administrator Access Required</h2>
         <p className="text-xs text-[#64748B]">
-          Please sign in with administrator credentials (ID: Admin, Password: 123456).
+          Please sign in with administrator credentials (ID: admin, Password: 123456).
         </p>
         <Link
           to="/login"
@@ -45,6 +46,7 @@ export default function AdminLayout() {
     { to: '/admin/revenue', label: 'Total Revenue', icon: Tag },
     { to: '/admin/orders', label: 'Customer Orders', icon: ShoppingBag },
     { to: '/admin/customers', label: 'Registered Buyers', icon: Users },
+    { to: '/admin/categories', label: 'Categories', icon: Layers },
     { to: '/admin/products', label: 'Product Inventory & Pricing', icon: Tv }
   ];
 

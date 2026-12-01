@@ -49,7 +49,7 @@ export default function ProductDetailsPage() {
   const [pincodeResult, setPincodeResult] = useState(null);
   const [pincodeLoading, setPincodeLoading] = useState(false);
 
-  const { addToCart, setCartDrawerOpen, wishlist, toggleWishlist, compareList, addToCompare, removeFromCompare } = useStore();
+  const { user, addToCart, setCartDrawerOpen, wishlist, toggleWishlist, compareList, addToCompare, removeFromCompare } = useStore();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -191,11 +191,29 @@ export default function ProductDetailsPage() {
   };
 
   const handleAddToCart = () => {
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: window.location.pathname + window.location.search,
+          authNotice: 'Please sign in or register to add products to your cart.'
+        }
+      });
+      return;
+    }
     addToCart(product, quantity);
     setCartDrawerOpen(true);
   };
 
   const handleBuyNow = () => {
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: window.location.pathname + window.location.search,
+          authNotice: 'Please sign in or register to purchase this product.'
+        }
+      });
+      return;
+    }
     addToCart(product, quantity);
     navigate('/checkout');
   };
@@ -439,17 +457,8 @@ export default function ProductDetailsPage() {
                 </button>
               </div>
 
-              {/* Wishlist & Compare Quick Buttons */}
+              {/* Wishlist Quick Button */}
               <div className="flex items-center gap-2 ml-auto">
-                <button
-                  onClick={() => isCompared ? removeFromCompare(product._id) : addToCompare(product)}
-                  className={`p-3 rounded-full border transition-all ${
-                    isCompared ? 'bg-[#176BFF] text-white border-[#176BFF] shadow-md' : 'bg-white/80 border-white/95 text-[#64748B] hover:text-[#176BFF] shadow-xs'
-                  }`}
-                  title="Compare"
-                >
-                  <Scale className="w-4 h-4" />
-                </button>
                 <button
                   onClick={() => toggleWishlist(product)}
                   className={`p-3 rounded-full border transition-all ${

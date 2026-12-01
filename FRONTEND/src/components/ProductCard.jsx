@@ -10,7 +10,7 @@ import {
 import { useStore } from '../store/useStore';
 
 export default function ProductCard({ product }) {
-  const { wishlist, toggleWishlist, compareList, addToCompare, removeFromCompare, addToCart, setCartDrawerOpen, setQuickViewProduct } = useStore();
+  const { user, wishlist, toggleWishlist, compareList, addToCompare, removeFromCompare, addToCart, setCartDrawerOpen, setQuickViewProduct } = useStore();
   const navigate = useNavigate();
 
   const isWishlisted = wishlist.some(item => item._id === product._id);
@@ -27,6 +27,15 @@ export default function ProductCard({ product }) {
 
   const handleAddToCart = (e) => {
     e.stopPropagation();
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: window.location.pathname + window.location.search,
+          authNotice: 'Please sign in or register to add products to your cart.'
+        }
+      });
+      return;
+    }
     addToCart(product, 1);
     setCartDrawerOpen(true);
   };
@@ -35,37 +44,24 @@ export default function ProductCard({ product }) {
     <div className="glass-card group relative rounded-[20px] overflow-hidden flex flex-col justify-between">
       
       {/* Top Media & Badges */}
-      <div className="relative aspect-[16/10] bg-[#F8FAFF] overflow-hidden cursor-pointer flex items-center justify-center p-2.5" onClick={() => navigate(`/product/${product.slug}`)}>
+      <div className="relative aspect-[16/10] bg-gradient-to-b from-[#EDF2FA] to-[#E1E9F6] border-b border-slate-200/80 overflow-hidden cursor-pointer flex items-center justify-center p-3" onClick={() => navigate(`/product/${product.slug}`)}>
         
         {/* Badges */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
           {product.badge && (
-            <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-white/90 text-[#176BFF] border border-[#176BFF]/25 shadow-xs backdrop-blur-md">
+            <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-[#101B35] text-white shadow-sm">
               {product.badge}
             </span>
           )}
           {product.discountPercent && (
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-500 text-white shadow-xs">
+            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-rose-600 text-white shadow-sm">
               -{product.discountPercent}% OFF
             </span>
           )}
         </div>
 
-        {/* Top Right Quick Actions (Wishlist & Compare) */}
+        {/* Top Right Quick Actions (Wishlist) */}
         <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-          {/* Compare Toggle */}
-          <button
-            onClick={handleCompareToggle}
-            className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all ${
-              isCompared
-                ? 'bg-[#176BFF] text-white font-bold shadow-md'
-                : 'bg-white/85 text-[#101B35] hover:text-[#176BFF] hover:bg-white shadow-xs border border-white'
-            }`}
-            title={isCompared ? 'Remove from Compare' : 'Add to Compare'}
-          >
-            <Scale className="w-3.5 h-3.5" />
-          </button>
-
           {/* Wishlist Toggle */}
           <button
             onClick={(e) => { e.stopPropagation(); toggleWishlist(product); }}
@@ -106,10 +102,10 @@ export default function ProductCard({ product }) {
         <div className="space-y-2">
           {/* Category & Model Number */}
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-bold text-[#176BFF] tracking-wider uppercase">
+            <span className="px-2 py-0.5 rounded-md font-extrabold text-[#176BFF] bg-[#EBF2FF] tracking-wider uppercase text-[10px]">
               {product.category}
             </span>
-            <span className="text-[#64748B] font-mono">
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#334155] font-mono font-semibold text-[10px]">
               {product.modelNumber}
             </span>
           </div>

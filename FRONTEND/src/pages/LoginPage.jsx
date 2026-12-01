@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Lock, Mail, User, Phone, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { api } from '../services/api';
@@ -17,6 +17,9 @@ export default function LoginPage() {
 
   const { login } = useStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const authNotice = location.state?.authNotice;
+  const redirectTarget = location.state?.from;
 
   const handleChange = (e) => {
     let { name, value } = e.target;
@@ -53,14 +56,14 @@ export default function LoginPage() {
       if (isRegister) {
         const res = await api.register(formData.name, formData.email, formData.password, formData.phone);
         login(res.user, res.token);
-        navigate('/account');
+        navigate(redirectTarget || '/account', { replace: true });
       } else {
         const res = await api.login(formData.email, formData.password);
         login(res.user, res.token);
         if (res.user?.role === 'admin') {
-          navigate('/admin');
+          navigate('/admin', { replace: true });
         } else {
-          navigate('/account');
+          navigate(redirectTarget || '/account', { replace: true });
         }
       }
     } catch (err) {
@@ -72,16 +75,30 @@ export default function LoginPage() {
 
   const handleQuickDemoAdmin = async () => {
     setLoading(true);
-    const res = await api.login('Admin', '123456');
-    login(res.user, res.token);
-    navigate('/admin');
+    setErrorMsg('');
+    try {
+      const res = await api.login('admin', '123456');
+      login(res.user, res.token);
+      navigate('/admin');
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || err.message || 'Admin login failed');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleQuickDemoCustomer = async () => {
     setLoading(true);
-    const res = await api.login('vikram@example.com', 'Customer@123');
-    login(res.user, res.token);
-    navigate('/account');
+    setErrorMsg('');
+    try {
+      const res = await api.login('vikram@example.com', 'Customer@123');
+      login(res.user, res.token);
+      navigate('/account');
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || err.message || 'Customer login failed');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -99,20 +116,33 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="bg-white/85 backdrop-blur-2xl border border-white/95 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_15px_35px_rgba(23,107,255,0.06)]">
+      <div className="bg-white/95 backdrop-blur-2xl border border-slate-200/90 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_15px_35px_rgba(16,27,53,0.1)]">
+        
+        {authNotice && (
+          <div className="p-3 rounded-2xl bg-[#EBF2FF] border border-[#176BFF]/25 text-xs font-semibold text-[#176BFF] text-center">
+            {authNotice}
+          </div>
+        )}
         
         {/* Quick Demo Fill Pills */}
-        <div className="p-3.5 rounded-2xl bg-[#F8FAFF] border border-slate-100 text-[11px] text-[#64748B] space-y-2">
-          <span className="font-bold text-[#176BFF] block uppercase tracking-wider">Quick Demo Login:</span>
+        <div className="p-3.5 rounded-2xl bg-[#F8FAFF] border border-slate-200/80 text-[11px] text-[#64748B] space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-[#176BFF] uppercase tracking-wider">Quick Demo Login:</span>
+            <span className="text-[10px] font-mono text-[#475569]">Admin: admin / 123456</span>
+          </div>
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={handleQuickDemoCustomer}
+              disabled={loading}
               className="flex-1 py-1.5 px-2 rounded-full bg-white hover:bg-[#F0F6FF] border border-slate-200 text-[#101B35] font-semibold transition-colors shadow-xs"
             >
               Demo Customer
             </button>
             <button
+              type="button"
               onClick={handleQuickDemoAdmin}
+              disabled={loading}
               className="flex-1 py-1.5 px-2 rounded-full bg-white hover:bg-[#F0F6FF] border border-slate-200 text-[#176BFF] font-semibold transition-colors shadow-xs"
             >
               Demo Admin

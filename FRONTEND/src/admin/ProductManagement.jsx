@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -30,7 +31,9 @@ import {
 import { api } from '../services/api';
 
 export default function ProductManagement() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -93,7 +96,7 @@ export default function ProductManagement() {
   // Default initial form state
   const defaultFormData = {
     name: '',
-    category: 'TV',
+    category: 'Televisions',
     modelNumber: '',
     mrp: '',
     sellingPrice: '',
@@ -129,14 +132,30 @@ export default function ProductManagement() {
 
   const loadProducts = async () => {
     setLoading(true);
-    const res = await api.getProducts();
+    const [res, catRes] = await Promise.all([api.getProducts(), api.getCategories()]);
     setProducts(res.products || []);
+    setCategories(catRes.categories || []);
     setLoading(false);
   };
+
+  const isTVCategory = (cat) => /tv|television|qled|webos|google/i.test(cat || '');
 
   useEffect(() => {
     loadProducts();
   }, []);
+
+  useEffect(() => {
+    const addCategory = searchParams.get('addCategory');
+    if (addCategory) {
+      setEditingProduct(null);
+      setFormData({
+        ...defaultFormData,
+        category: addCategory
+      });
+      setShowAddModal(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams]);
 
   // Auto-calculate discount percentage whenever MRP or Selling Price changes
   const handlePriceChange = (field, value) => {
@@ -279,7 +298,7 @@ export default function ProductManagement() {
         back: formData.images.back || formData.images.primary
       },
       image: formData.images.primary,
-      screenSize: formData.category === 'TV' ? Number(formData.screenSize) : undefined,
+      screenSize: isTVCategory(formData.category) ? Number(formData.screenSize) : undefined,
       resolution: formData.resolution,
       displayTech: formData.displayTech,
       operatingSystem: formData.operatingSystem,
@@ -288,9 +307,21 @@ export default function ProductManagement() {
       audioOutput: formData.audioOutput,
       powerConsumption: formData.powerConsumption,
       warranty: formData.warranty,
-      capacity: ['Washing', 'Refrigerator', 'AC'].includes(formData.category) ? Number(formData.capacity) : undefined,
+      capacity: /washing|refrigerator|ac|air/i.test(formData.category) ? Number(formData.capacity) : undefined,
       type: formData.type,
-      star: formData.category === 'AC' ? Number(formData.star) : undefined,
+      star: /ac|air/i.test(formData.category) ? Number(formData.star) : undefined,
+      keyHighlights: isTVCategory(formData.category)
+        ? [
+            `${formData.screenSize}-inch ${formData.displayTech}`,
+            `${formData.resolution} Ultra-Crisp Display`,
+            `${formData.operatingSystem} Smart Platform`,
+            `${formData.audioOutput} Audio`,
+            formData.warranty
+          ]
+        : [
+            formData.heroHighlight || formData.name,
+            formData.warranty
+          ],
       specifications: {
         display: {
           size: `${formData.screenSize} inches`,
@@ -999,11 +1030,21 @@ export default function ProductManagement() {
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFF] border border-slate-200 text-[#101B35] focus:outline-none focus:border-[#176BFF]"
                   >
-                    <option value="TV">Televisions (QLED, Google, Smart)</option>
-                    <option value="Washing">Washing Machines (Fully & Semi)</option>
-                    <option value="Refrigerator">Refrigerators (Frost-Free & Direct Cool)</option>
-                    <option value="Audio">Audio (Soundbars & Party Speakers)</option>
-                    <option value="AC">Air Conditioners (Inverter Split)</option>
+                    {categories.length > 0 ? (
+                      categories.map((cat) => (
+                        <option key={cat.id} value={cat.name}>
+                          {cat.name}
+                        </option>
+                      ))
+                    ) : (
+                      <>
+                        <option value="Televisions">Televisions</option>
+                        <option value="Washing Machines">Washing Machines</option>
+                        <option value="Refrigerators">Refrigerators</option>
+                        <option value="Audio & Sound">Audio &amp; Sound</option>
+                        <option value="Air Conditioners">Air Conditioners</option>
+                      </>
+                    )}
                   </select>
                 </div>
 

@@ -102,138 +102,98 @@ export default function HomePage() {
 
   const flagshipProduct = products.find(p => p.modelNumber === 'DT 65QGT4K') || products[0];
 
-  // 6 Luxury Hero Slides with Light Glassmorphism Staging
-  const heroSlides = [
-    {
-      id: 'slide-audio',
-      badgeIcon: Volume2,
-      badgeText: 'ACOUSTIC THUNDER • PREMIUM SOUND',
-      titleLine1: 'Earth-Shaking Power.',
-      highlightPart: '240W ',
-      titleLine2: 'Studio Sound.',
-      description: 'Immerse yourself in a cinematic sound experience with wireless down-firing subwoofers, spatial Dolby Audio, and bi-directional Bluetooth streaming.',
-      primaryBtnText: 'Explore Soundbars & Audio',
-      primaryBtnLink: '/shop?category=Audio',
-      secondaryBtnText: 'Shop Soundbars',
-      secondaryBtnLink: '/shop?category=Audio',
-      image: '/images/hero-slide-soundbar-panoramic.webp',
-      mobileImage: '/images/hero-slide-soundbar-mobile.webp',
-      tagIcon: Volume2,
-      tagSubtitle: 'AURA SOUNDMAX 240W',
-      tagTitle: '2.1 Ch Wireless Subwoofer',
-      tagPrice: 'Starting at ₹4,990',
-      specs: ['240W RMS Peak', 'Dolby Digital Plus', 'Wireless Subwoofer']
-    },
-    {
-      id: 'slide-tv-flagship',
-      badgeIcon: Sparkles,
-      badgeText: 'FLAGSHIP AURA QLED 2026',
-      titleLine1: 'Cinematic Brilliance.',
-      highlightPart: 'Pure ',
-      titleLine2: 'Acoustics.',
-      description: 'Experience unparalleled 4K Quantum Dot visuals with integrated 60W Dolby Atmos studio acoustics and Google TV 5.0 intelligence. Luxury redefined.',
-      primaryBtnText: 'Explore Aura Range',
-      primaryBtnLink: '/shop',
-      secondaryBtnText: 'View 65" Flagship',
-      secondaryBtnLink: '/product/dt-65-inch-uhd-qled-google-tv-65qgt4k',
-      image: '/images/hero-slide-tv-flagship-panoramic.webp',
-      mobileImage: '/images/hero-slide-tv-flagship-mobile.webp',
-      tagIcon: Tv,
-      tagSubtitle: 'FLAGSHIP 65" QLED',
-      tagTitle: 'DT 65QGT4K • 60W Sound',
-      tagPrice: 'Starting at ₹54,990',
-      specs: ['1.07 Billion Colors', 'Dolby Vision & Atmos', '120Hz MEMC Smooth']
-    },
-    {
-      id: 'slide-ac',
-      badgeIcon: Wind,
-      badgeText: 'ARCTIC DUAL INVERTER CLIMATE',
-      titleLine1: 'Arctic Rapid Chill.',
-      titleLine2: '5-Star Energy Master.',
-      description: 'Defeat extreme 52°C heat with dual-rotary inverter compression, 100% grooved copper coils, and 4-way aerodynamic airflow for instant room cooling.',
-      primaryBtnText: 'Explore Air Conditioners',
-      primaryBtnLink: '/shop?category=AC',
-      secondaryBtnText: 'View 1.5 Ton AC',
-      secondaryBtnLink: '/shop?category=AC',
-      image: '/images/hero-slide-ac-panoramic.webp',
-      mobileImage: '/images/hero-slide-ac-mobile.webp',
-      tagIcon: Wind,
-      tagSubtitle: '5-STAR DUAL INVERTER',
-      tagTitle: 'Aura Arctic 1.5 Ton',
-      tagPrice: 'Starting at ₹24,990',
-      specs: ['100% Grooved Copper', 'Drop to 16°C in 30s', 'Silent 21dB Sleep']
-    },
-    {
-      id: 'slide-washing',
-      badgeIcon: Waves,
-      badgeText: 'STEAM HYGIENE & SMART FABRIC CARE',
-      titleLine1: 'Deep Steam Hygiene.',
-      titleLine2: 'Gentle Fabric Care.',
-      description: 'Direct-Drive inverter motor delivering 6-motion gentle tumbling, 99.9% allergy steam sanitation, and whisper-quiet operation in 7.5 to 12.5 KG capacities.',
-      primaryBtnText: 'Explore Washing Machines',
-      primaryBtnLink: '/shop?category=Washing',
-      secondaryBtnText: 'Shop Fully Automatic',
-      secondaryBtnLink: '/shop?category=Washing',
-      image: '/images/hero-slide-washing-panoramic.webp',
-      mobileImage: '/images/hero-slide-washing-mobile.webp',
-      tagIcon: Waves,
-      tagSubtitle: 'AI STEAM CARE 10.5 KG',
-      tagTitle: 'TurboWash Inverter Drive',
-      tagPrice: 'Starting at ₹13,990',
-      specs: ['Direct Drive Inverter', '99.9% Steam Sanitation', '10-Yr Motor Warranty']
-    },
-    {
-      id: 'slide-refrigerator',
-      badgeIcon: Snowflake,
-      badgeText: 'FROSTGUARD INVERTER LUXURY',
-      titleLine1: 'Convertible Freshness.',
-      titleLine2: 'Twin Cooling Luxury.',
-      description: '10-in-1 convertible cooling zones with multi-air flow circulation and antibacterial deodorizers enclosed in fingerprint-proof dark brushed steel.',
-      primaryBtnText: 'Explore Refrigerators',
-      primaryBtnLink: '/shop?category=Refrigerator',
-      secondaryBtnText: 'Shop Frost-Free Models',
-      secondaryBtnLink: '/shop?category=Refrigerator',
-      image: '/images/hero-slide-refrigerator-panoramic.webp',
-      mobileImage: '/images/hero-slide-refrigerator-mobile.webp',
-      tagIcon: Snowflake,
-      tagSubtitle: 'CONVERTIBLE 10-IN-1',
-      tagTitle: 'FrostGuard 230L Inverter',
-      tagPrice: 'Starting at ₹10,990',
-      specs: ['Digital Inverter', 'Twin Cooling Plus', 'Deodorizing Carbon Filter']
-    },
-    {
-      id: 'slide-webos',
-      badgeIcon: Tv,
-      badgeText: 'WEBOS MAGIC SERIES 2026',
-      titleLine1: 'Magic Navigation.',
-      titleLine2: 'Brilliant 4K QLED.',
-      description: 'Point-and-click with the Air Mouse Magic Remote. Stream effortlessly with Apple AirPlay 2, HomeKit, and breathtaking Quantum Dot color saturation.',
-      primaryBtnText: 'Shop WebOS Televisions',
-      primaryBtnLink: '/shop?category=WebOS',
-      secondaryBtnText: 'View 43" WebOS',
-      secondaryBtnLink: '/product/dt-43-inch-qled-webos-tv-43wb4k',
-      image: '/images/hero-slide-webos-panoramic.webp',
-      mobileImage: '/images/hero-slide-webos-mobile.webp',
-      tagIcon: Tv,
-      tagSubtitle: 'MAGIC REMOTE READY',
-      tagTitle: 'DT 43WB4K • WebOS 4K',
-      tagPrice: 'Starting at ₹28,990',
-      specs: ['Point & Click Remote', 'Apple AirPlay 2', 'True 4K QLED Matrix']
-    }
-  ];
+  // Strictly Television-only dynamic Hero Slides (populated from live TV products)
+  const tvProducts = products.filter(
+    p => p.screenSize !== undefined || /tv|television|qled|webos|google/i.test(p.category || '')
+  );
 
-  // Strict auto-play timer: slides automatically every 2 seconds without pause
+  const heroTvOrder = ['DT 65QGT4K', 'DT 55QGT4K', 'DT 43WB4K', 'DT 86QGT4K', 'DT 100QGT4K'];
+  const sortedHeroTvs = [...tvProducts].sort((a, b) => {
+    const ia = heroTvOrder.indexOf(a.modelNumber);
+    const ib = heroTvOrder.indexOf(b.modelNumber);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return (b.sellingPrice || 0) - (a.sellingPrice || 0);
+  });
+
+  const heroSlides = sortedHeroTvs.length > 0
+    ? sortedHeroTvs.slice(0, 6).map((tv) => {
+        const is65Flagship = tv.modelNumber === 'DT 65QGT4K';
+        const is43WebOS = tv.modelNumber === 'DT 43WB4K';
+        const hasPortraitMobile = is65Flagship || is43WebOS;
+        const hdLifestyleImg = tv.images?.lifestyle || tv.images?.primary || tv.images?.front || '/images/televisions/dt-65qgt4k-lifestyle.webp';
+        return {
+          id: `slide-tv-${tv._id || tv.modelNumber}`,
+          hasPortraitMobile,
+          badgeIcon: is65Flagship ? Sparkles : Tv,
+          badgeText: (tv.badge || `${tv.category || 'AURA TV'} • ${tv.screenSize || ''} INCH`).toUpperCase(),
+          titleLine1: tv.name,
+          highlightPart: '',
+          titleLine2: '',
+          description: tv.heroHighlight || `${tv.displayTech || '4K Quantum Dot QLED'} • ${tv.operatingSystem || 'Smart TV'} • ${tv.audioOutput || 'Dolby Atmos Audio'}`,
+          primaryBtnText: 'Shop Televisions',
+          primaryBtnLink: '/shop?category=TV',
+          secondaryBtnText: `View ${tv.screenSize ? `${tv.screenSize}" ` : ''}Model`,
+          secondaryBtnLink: `/product/${tv.slug}`,
+          image: is65Flagship
+            ? '/images/hero-slide-tv-flagship-panoramic.webp'
+            : is43WebOS
+              ? '/images/hero-slide-webos-panoramic.webp'
+              : hdLifestyleImg,
+          mobileImage: is65Flagship
+            ? '/images/hero-slide-tv-flagship-mobile.webp'
+            : is43WebOS
+              ? '/images/hero-slide-webos-mobile.webp'
+              : hdLifestyleImg,
+          tagIcon: Tv,
+          tagSubtitle: tv.modelNumber || 'AURA TV',
+          tagTitle: `${tv.screenSize ? `${tv.screenSize}" ` : ''}${tv.displayTech?.split('(')[0]?.trim() || 'Smart TV'}`,
+          tagPrice: `₹${(tv.sellingPrice || 0).toLocaleString('en-IN')}`,
+          specs: [
+            tv.resolution?.split('(')[0]?.trim() || '4K Ultra HD',
+            tv.operatingSystem?.split('(')[0]?.trim() || 'Smart TV',
+            tv.audioOutput?.split('with')[0]?.trim() || 'Dolby Atmos'
+          ]
+        };
+      })
+    : [
+        {
+          id: 'slide-tv-flagship-default',
+          hasPortraitMobile: true,
+          badgeIcon: Sparkles,
+          badgeText: 'FLAGSHIP AURA QLED 2026',
+          titleLine1: 'Cinematic Brilliance.',
+          highlightPart: 'Pure ',
+          titleLine2: 'Acoustics.',
+          description: 'Experience unparalleled 4K Quantum Dot visuals with integrated 60W Dolby Atmos studio acoustics and Google TV 5.0 intelligence.',
+          primaryBtnText: 'Explore Televisions',
+          primaryBtnLink: '/shop?category=TV',
+          secondaryBtnText: 'View 65" Flagship',
+          secondaryBtnLink: '/product/dt-65-inch-uhd-qled-google-tv-65qgt4k',
+          image: '/images/hero-slide-tv-flagship-panoramic.webp',
+          mobileImage: '/images/hero-slide-tv-flagship-mobile.webp',
+          tagIcon: Tv,
+          tagSubtitle: 'FLAGSHIP 65" QLED',
+          tagTitle: 'DT 65QGT4K • 60W Sound',
+          tagPrice: 'Starting at ₹54,990',
+          specs: ['1.07 Billion Colors', 'Dolby Vision & Atmos', '120Hz MEMC Smooth']
+        }
+      ];
+
+  // Auto-play timer: slides automatically every 3.5 seconds
   useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 2000);
+    }, 3500);
     return () => clearInterval(timer);
   }, [currentSlide, heroSlides.length]);
 
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
 
-  const activeSlide = heroSlides[currentSlide];
+  const activeSlide = heroSlides[currentSlide % heroSlides.length];
   const BadgeIcon = activeSlide.badgeIcon;
   const TagIcon = activeSlide.tagIcon;
 
@@ -249,22 +209,48 @@ export default function HomePage() {
         {/* Soft Ambient Light Glow */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-r from-[#8BC5FF]/30 via-[#176BFF]/15 to-[#8BC5FF]/30 rounded-full blur-[140px] pointer-events-none -z-10" />
 
-        {/* Cinematic Light Glassmorphism Hero Canvas - Full Stage Panoramic Showroom */}
-        <div className="relative w-full h-[510px] sm:h-[500px] md:h-[530px] lg:h-[550px] rounded-3xl overflow-hidden border border-white/95 shadow-[0_20px_50px_rgba(23,107,255,0.08)] bg-gradient-to-r from-[#F0F5FF] via-[#E8F1FF] to-[#F5F8FF] group flex items-center justify-center">
+        {/* Crisp High-Contrast HD Television Hero Canvas */}
+        <div className="relative w-full h-[500px] sm:h-[520px] md:h-[560px] lg:h-[600px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex items-center justify-center">
           
-          {/* Panoramic Daylight Luxury Showroom Canvas - Full Bleed Seamless Coverage */}
+          {/* Full-Scene HD Television Showroom Stage */}
           <div className="absolute inset-0 z-10 w-full h-full overflow-hidden">
-            <picture key={activeSlide.id} className="w-full h-full block">
-              <source media="(max-width: 639px)" srcSet={activeSlide.mobileImage} />
+            {/* Ambient blurred showroom fill so there is never a plain background */}
+            <img
+              src={activeSlide.image}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-75 pointer-events-none"
+            />
+
+            {/* Desktop & Tablet: Uncropped HD widescreen showroom over ambient room backdrop */}
+            <img
+              key={`${activeSlide.id}-desktop`}
+              src={activeSlide.image}
+              alt={activeSlide.titleLine1}
+              className="hidden sm:block relative z-10 w-full h-full object-contain object-center animate-in fade-in duration-500"
+            />
+
+            {/* Mobile: Portrait hero or uncropped HD widescreen showroom over ambient room backdrop */}
+            {activeSlide.hasPortraitMobile ? (
               <img
-                src={activeSlide.image}
+                key={`${activeSlide.id}-mobile-portrait`}
+                src={activeSlide.mobileImage}
                 alt={activeSlide.titleLine1}
-                className="w-full h-full object-cover object-top sm:object-center scale-100 group-hover:scale-[1.02] transition-transform duration-1000 ease-out animate-in fade-in duration-700"
+                className="sm:hidden relative z-10 w-full h-full object-cover object-top animate-in fade-in duration-500"
               />
-            </picture>
-            {/* Luminous Architectural Glassmorphic Vignette - Soft Daylight Gradient on Left & Bottom for Flawless Text Legibility */}
-            <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-white/95 via-white/50 sm:via-white/35 via-55% sm:via-45% to-transparent pointer-events-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-white/30 via-transparent to-transparent pointer-events-none" />
+            ) : (
+              <div className="sm:hidden relative z-10 w-full h-full flex items-start justify-center pt-5 pb-44 px-3">
+                <img
+                  key={`${activeSlide.id}-mobile-landscape`}
+                  src={activeSlide.mobileImage}
+                  alt={activeSlide.titleLine1}
+                  className="w-full h-full object-contain object-center rounded-2xl shadow-[0_16px_36px_rgba(16,27,53,0.28)] animate-in fade-in duration-500"
+                />
+              </div>
+            )}
+
+            {/* Subtle edge contrast only behind the left HUD card; keep TV screen crystal clear */}
+            <div className="hidden sm:block absolute inset-y-0 left-0 w-2/5 z-10 bg-gradient-to-r from-[#DCE5F4]/45 via-transparent to-transparent pointer-events-none" />
           </div>
 
           {/* COMPACT SLEEK TEXT CLUSTER (Responsive: Bottom-pinned on mobile for clear product view, centered floating glass HUD on desktop) */}
@@ -455,60 +441,52 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* 5-Card Product Range Showcase */}
+        {/* Dynamic Category Range Showcase */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {[
-            {
-              id: 'tvs',
-              title: 'Smart LED & QLED TVs',
-              tagline: '24" to 100" Screens',
-              price: 'From ₹11,490',
-              img: '/images/televisions/dt-65qgt4k.webp',
-              link: '/shop?category=TV',
-              badge: 'AURA FLAGSHIP',
-              badgeColor: 'bg-[#FDE68A]/75 text-[#854D0E] border-[#FCD34D]/60'
-            },
-            {
-              id: 'audio',
-              title: 'Soundbars & Party Speakers',
-              tagline: 'Dolby Atmos Audio',
-              price: 'From ₹4,990',
-              img: '/images/soundbars/dt-sb-240w.webp',
-              link: '/shop?category=Audio',
-              badge: 'ACOUSTIC MASTER',
-              badgeColor: 'bg-[#FDE68A]/75 text-[#854D0E] border-[#FCD34D]/60'
-            },
-            {
-              id: 'ac',
-              title: 'Inverter Air Conditioners',
-              tagline: '1 to 2 Ton 5-Star',
-              price: 'From ₹24,990',
-              img: '/images/air-conditioners/dt-ac-155s.webp',
-              link: '/shop?category=AC',
-              badge: 'DUAL INVERTER',
-              badgeColor: 'bg-[#FDE68A]/75 text-[#854D0E] border-[#FCD34D]/60'
-            },
-            {
-              id: 'washing',
-              title: 'Automatic Washing Machines',
-              tagline: '7.5 to 12.5 KG',
-              price: 'From ₹13,990',
-              img: '/images/washing-machines/dt-wm-fa105.webp',
-              link: '/shop?category=Washing',
-              badge: 'SMART CLEAN',
-              badgeColor: 'bg-[#FDE68A]/75 text-[#854D0E] border-[#FCD34D]/60'
-            },
-            {
-              id: 'refrigerator',
-              title: 'Inverter Refrigerators',
-              tagline: '48L to 230L Capacity',
-              price: 'From ₹10,990',
-              img: '/images/refrigerators/dt-rf-ff230.webp',
-              link: '/shop?category=Refrigerator',
-              badge: 'FROST FREE',
-              badgeColor: 'bg-[#FDE68A]/75 text-[#854D0E] border-[#FCD34D]/60'
-            }
-          ].map((item) => (
+          {(categories.length > 0
+            ? categories.map((cat) => {
+                const cName = (cat.name || '').toLowerCase();
+                const cSlug = (cat.slug || '').toLowerCase();
+                const catProducts = products.filter((p) => {
+                  const pCat = (p.category || '').toLowerCase();
+                  if (cSlug === 'televisions' || cName === 'televisions') {
+                    return p.screenSize !== undefined || ['google tvs', 'qled tvs', 'webos tvs', 'smart led tvs', 'led tv', 'televisions', 'tv'].includes(pCat);
+                  }
+                  return pCat.includes(cName) || pCat.includes(cSlug) || cName.includes(pCat);
+                });
+                const minPrice = catProducts.length > 0
+                  ? Math.min(...catProducts.map(p => p.sellingPrice || 0))
+                  : 0;
+                const shopCatParam = cSlug === 'televisions' ? 'TV'
+                  : cSlug === 'air-conditioners' ? 'AC'
+                  : cSlug === 'washing-machines' ? 'Washing'
+                  : cSlug === 'refrigerators' ? 'Refrigerator'
+                  : cSlug === 'audio' ? 'Audio'
+                  : cat.name;
+                return {
+                  id: cat.id,
+                  title: cat.name,
+                  tagline: `${cat.count ?? catProducts.length} Aura Models`,
+                  price: minPrice > 0 ? `From ₹${minPrice.toLocaleString('en-IN')}` : 'Explore Range',
+                  img: cat.image || catProducts[0]?.images?.primary || '/images/televisions/dt-65qgt4k.webp',
+                  link: `/shop?category=${encodeURIComponent(shopCatParam)}`,
+                  badge: 'AURA SERIES',
+                  badgeColor: 'bg-[#FDE68A]/75 text-[#854D0E] border-[#FCD34D]/60'
+                };
+              })
+            : [
+                {
+                  id: 'tvs',
+                  title: 'Smart LED & QLED TVs',
+                  tagline: '24" to 100" Screens',
+                  price: 'From ₹11,490',
+                  img: '/images/televisions/dt-65qgt4k.webp',
+                  link: '/shop?category=TV',
+                  badge: 'AURA FLAGSHIP',
+                  badgeColor: 'bg-[#FDE68A]/75 text-[#854D0E] border-[#FCD34D]/60'
+                }
+              ]
+          ).map((item) => (
             <Link
               key={item.id}
               to={item.link}
@@ -763,54 +741,63 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           
           {/* Card 1 */}
-          <div className="relative rounded-3xl overflow-hidden border border-white/95 bg-white/80 shadow-[0_12px_36px_rgba(23,107,255,0.06)] group min-h-[300px] flex flex-col justify-end p-6 sm:p-8">
-            <img
-              src="/images/televisions/dt-55qgt4k-lifestyle.webp"
-              alt="Living Room QLED Showcase"
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent" />
-            <div className="relative z-10 space-y-2">
-              <span className="text-[#176BFF] text-xs font-bold uppercase tracking-wider">Grand Living Rooms</span>
-              <h4 className="text-lg font-bold text-[#101B35]">65" & 55" Quantum QLED</h4>
-              <p className="text-xs text-[#64748B]">Immense scale, Dolby Vision clarity and 60W room-filling acoustic mastery.</p>
-              <Link to="/shop?size=65" className="inline-flex items-center gap-1 text-[#176BFF] text-xs font-bold pt-1">
+          <div className="rounded-3xl overflow-hidden border border-slate-200/80 bg-white/95 shadow-[0_12px_36px_rgba(16,27,53,0.08)] hover:shadow-[0_18px_44px_rgba(23,107,255,0.14)] transition-all group flex flex-col">
+            <div className="aspect-[2/1] w-full bg-[#EEF3FB] overflow-hidden">
+              <img
+                src="/images/televisions/dt-55qgt4k-lifestyle.webp"
+                alt="Living Room QLED Showcase"
+                className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+              />
+            </div>
+            <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col justify-between bg-white border-t border-slate-100">
+              <div className="space-y-1.5">
+                <span className="text-[#176BFF] text-xs font-bold uppercase tracking-wider block">Grand Living Rooms</span>
+                <h4 className="text-lg font-bold text-[#101B35]">65" &amp; 55" Quantum QLED</h4>
+                <p className="text-xs text-[#64748B] leading-relaxed">Immense scale, Dolby Vision clarity and 60W room-filling acoustic mastery.</p>
+              </div>
+              <Link to="/shop?size=65" className="inline-flex items-center gap-1 text-[#176BFF] text-xs font-bold pt-2 hover:underline">
                 Explore Large Screens &rarr;
               </Link>
             </div>
           </div>
 
           {/* Card 2 */}
-          <div className="relative rounded-3xl overflow-hidden border border-white/95 bg-white/80 shadow-[0_12px_36px_rgba(23,107,255,0.06)] group min-h-[300px] flex flex-col justify-end p-6 sm:p-8">
-            <img
-              src="/images/televisions/dt-43wb4k-lifestyle.webp"
-              alt="Bedroom Smart TV"
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent" />
-            <div className="relative z-10 space-y-2">
-              <span className="text-[#176BFF] text-xs font-bold uppercase tracking-wider">Bedrooms & Suites</span>
-              <h4 className="text-lg font-bold text-[#101B35]">43" Google TV & WebOS</h4>
-              <p className="text-xs text-[#64748B]">Point-and-click Magic Remote navigation with crisp 4K Ultra HD resolution.</p>
-              <Link to="/shop?size=43" className="inline-flex items-center gap-1 text-[#176BFF] text-xs font-bold pt-1">
+          <div className="rounded-3xl overflow-hidden border border-slate-200/80 bg-white/95 shadow-[0_12px_36px_rgba(16,27,53,0.08)] hover:shadow-[0_18px_44px_rgba(23,107,255,0.14)] transition-all group flex flex-col">
+            <div className="aspect-[2/1] w-full bg-[#EEF3FB] overflow-hidden">
+              <img
+                src="/images/televisions/dt-43wb4k-lifestyle.webp"
+                alt="Bedroom Smart TV"
+                className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+              />
+            </div>
+            <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col justify-between bg-white border-t border-slate-100">
+              <div className="space-y-1.5">
+                <span className="text-[#176BFF] text-xs font-bold uppercase tracking-wider block">Bedrooms &amp; Suites</span>
+                <h4 className="text-lg font-bold text-[#101B35]">43" Google TV &amp; WebOS</h4>
+                <p className="text-xs text-[#64748B] leading-relaxed">Point-and-click Magic Remote navigation with crisp 4K Ultra HD resolution.</p>
+              </div>
+              <Link to="/shop?size=43" className="inline-flex items-center gap-1 text-[#176BFF] text-xs font-bold pt-2 hover:underline">
                 Explore 43" Range &rarr;
               </Link>
             </div>
           </div>
 
           {/* Card 3 */}
-          <div className="relative rounded-3xl overflow-hidden border border-white/95 bg-white/80 shadow-[0_12px_36px_rgba(23,107,255,0.06)] group min-h-[300px] flex flex-col justify-end p-6 sm:p-8">
-            <img
-              src="/images/televisions/dt-32512-lifestyle.webp"
-              alt="Compact Value TV"
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent" />
-            <div className="relative z-10 space-y-2">
-              <span className="text-[#176BFF] text-xs font-bold uppercase tracking-wider">Compact Spaces</span>
-              <h4 className="text-lg font-bold text-[#101B35]">32" Smart HD Series</h4>
-              <p className="text-xs text-[#64748B]">Crystal IPS glass, YouTube, Hotstar and mobile screen casting built-in.</p>
-              <Link to="/shop?size=32" className="inline-flex items-center gap-1 text-[#176BFF] text-xs font-bold pt-1">
+          <div className="rounded-3xl overflow-hidden border border-slate-200/80 bg-white/95 shadow-[0_12px_36px_rgba(16,27,53,0.08)] hover:shadow-[0_18px_44px_rgba(23,107,255,0.14)] transition-all group flex flex-col">
+            <div className="aspect-[2/1] w-full bg-[#EEF3FB] overflow-hidden">
+              <img
+                src="/images/televisions/dt-32512-lifestyle.webp"
+                alt="Compact Value TV"
+                className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
+              />
+            </div>
+            <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col justify-between bg-white border-t border-slate-100">
+              <div className="space-y-1.5">
+                <span className="text-[#176BFF] text-xs font-bold uppercase tracking-wider block">Compact Spaces</span>
+                <h4 className="text-lg font-bold text-[#101B35]">32" Smart HD Series</h4>
+                <p className="text-xs text-[#64748B] leading-relaxed">Crystal IPS glass, YouTube, Hotstar and mobile screen casting built-in.</p>
+              </div>
+              <Link to="/shop?size=32" className="inline-flex items-center gap-1 text-[#176BFF] text-xs font-bold pt-2 hover:underline">
                 Explore 32" Compact &rarr;
               </Link>
             </div>

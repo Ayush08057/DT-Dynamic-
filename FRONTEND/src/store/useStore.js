@@ -14,14 +14,34 @@ const loadWishlist = (user) => {
   }
 };
 
+const getCartKey = (user) => {
+  if (!user) return null;
+  const identifier = user.id || user._id || user.email || 'default';
+  return user.role === 'admin' ? `dt_cart_admin_${identifier}` : `dt_cart_user_${identifier}`;
+};
+
+const loadCart = (user) => {
+  const key = getCartKey(user);
+  if (!key) return [];
+  try {
+    return JSON.parse(localStorage.getItem(key) || '[]');
+  } catch {
+    return [];
+  }
+};
+
 const initialUser = JSON.parse(localStorage.getItem('dt_user') || 'null');
 
 export const useStore = create((set, get) => ({
-  // Cart
-  cart: JSON.parse(localStorage.getItem('dt_cart') || '[]'),
+  // Cart (requires authenticated user; isolated per account)
+  cart: loadCart(initialUser),
   appliedCoupon: JSON.parse(localStorage.getItem('dt_coupon') || 'null'),
   
   addToCart: (product, quantity = 1) => {
+    const currentUser = get().user;
+    if (!currentUser) {
+      return false;
+    }
     const cart = get().cart;
     const existingIndex = cart.findIndex(item => item._id === product._id);
     let updatedCart;
@@ -31,13 +51,16 @@ export const useStore = create((set, get) => ({
     } else {
       updatedCart = [...cart, { ...product, quantity }];
     }
-    localStorage.setItem('dt_cart', JSON.stringify(updatedCart));
+    const cartKey = getCartKey(currentUser);
+    if (cartKey) localStorage.setItem(cartKey, JSON.stringify(updatedCart));
     set({ cart: updatedCart });
+    return true;
   },
 
   removeFromCart: (productId) => {
     const updatedCart = get().cart.filter(item => item._id !== productId);
-    localStorage.setItem('dt_cart', JSON.stringify(updatedCart));
+    const cartKey = getCartKey(get().user);
+    if (cartKey) localStorage.setItem(cartKey, JSON.stringify(updatedCart));
     set({ cart: updatedCart });
   },
 
@@ -49,12 +72,14 @@ export const useStore = create((set, get) => ({
     const updatedCart = get().cart.map(item =>
       item._id === productId ? { ...item, quantity } : item
     );
-    localStorage.setItem('dt_cart', JSON.stringify(updatedCart));
+    const cartKey = getCartKey(get().user);
+    if (cartKey) localStorage.setItem(cartKey, JSON.stringify(updatedCart));
     set({ cart: updatedCart });
   },
 
   clearCart: () => {
-    localStorage.removeItem('dt_cart');
+    const cartKey = getCartKey(get().user);
+    if (cartKey) localStorage.removeItem(cartKey);
     localStorage.removeItem('dt_coupon');
     set({ cart: [], appliedCoupon: null });
   },
@@ -137,12 +162,12 @@ export const useStore = create((set, get) => ({
   login: (user, token) => {
     localStorage.setItem('dt_user', JSON.stringify(user));
     localStorage.setItem('dt_token', token);
-    set({ user, token, wishlist: loadWishlist(user) });
+    set({ user, token, wishlist: loadWishlist(user), cart: loadCart(user) });
   },
   logout: () => {
     localStorage.removeItem('dt_user');
     localStorage.removeItem('dt_token');
-    set({ user: null, token: null, wishlist: loadWishlist(null) });
+    set({ user: null, token: null, wishlist: loadWishlist(null), cart: [] });
   },
 
   // UI Modals

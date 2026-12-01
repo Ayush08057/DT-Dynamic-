@@ -6,108 +6,49 @@
   html {
     scroll-behavior: smooth;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    background-color: #F3F7FF;
+    background-color: #DCE4F2;
     color: #101B35;
   }
 
   body {
-    background-color: #F3F7FF;
+    background-color: #DCE4F2;
     color: #101B35;
     overflow-x: clip;
   }
 }
 
-/* Apple & VisionOS Light Glassmorphism Primitives */
+/* Apple & VisionOS Crisp High-Contrast Surface Primitives */
 .glass-nav {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 12px 36px -4px rgba(23, 107, 255, 0.08), 0 4px 12px -2px rgba(23, 107, 255, 0.03);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 36px -4px rgba(16, 27, 53, 0.14), 0 4px 12px -2px rgba(23, 107, 255, 0.06);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 8px 24px -2px rgba(23, 107, 255, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 24px -2px rgba(16, 27, 53, 0.1);
 }
 
-/* Interactive Luxury Glassmorphism Spotlight & 3D Shimmer */
+/* Clean Elevated Cards with Rich Contrast */
 .glass-card, [data-interactive-card], .interactive-glass {
   position: relative;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 10px 30px -4px rgba(23, 107, 255, 0.06), 0 2px 8px -2px rgba(23, 107, 255, 0.02);
-  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-  will-change: transform;
-}
-
-/* Radiant Radial Cursor Spotlight (Option 3 Layer 2 - High Definition) */
-.glass-card, [data-interactive-card], .interactive-glass {
-  position: relative;
-}
-
-.glass-card::before, [data-interactive-card]::before, .interactive-glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(23, 107, 255, 0.22),
-    rgba(139, 197, 255, 0.14) 35%,
-    rgba(214, 173, 85, 0.08) 55%,
-    transparent 75%
-  );
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Glowing Specular Border Illumination Follower (Radiant Prism Arc) */
-.glass-card::after, [data-interactive-card]::after, .interactive-glass::after {
-  content: '';
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  padding: 2px;
-  background: radial-gradient(
-    280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(23, 107, 255, 0.95),
-    rgba(139, 197, 255, 0.75) 30%,
-    rgba(214, 173, 85, 0.55) 50%,
-    transparent 75%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-  z-index: 3;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 14px 36px -6px rgba(16, 27, 53, 0.11), 0 4px 12px -2px rgba(16, 27, 53, 0.05);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .glass-card:hover, [data-interactive-card]:hover, .interactive-glass:hover {
-  border-color: rgba(23, 107, 255, 0.45);
-  box-shadow: 0 20px 48px -4px rgba(23, 107, 255, 0.18), 0 8px 24px -2px rgba(23, 107, 255, 0.1);
-}
-
-.glass-card:hover::before, [data-interactive-card]:hover::before, .interactive-glass:hover::before,
-.glass-card:hover::after, [data-interactive-card]:hover::after, .interactive-glass:hover::after {
-  opacity: 1;
-}
-
-/* Mobile Touch Support */
-@media (hover: none) {
-  .glass-card:active::before, [data-interactive-card]:active::before {
-    opacity: 1;
-  }
+  border-color: rgba(23, 107, 255, 0.5);
+  box-shadow: 0 20px 44px -6px rgba(23, 107, 255, 0.18), 0 8px 20px -2px rgba(16, 27, 53, 0.08);
+  transform: translateY(-2px);
 }
 
 .glass-modal {

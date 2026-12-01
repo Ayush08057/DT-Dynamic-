@@ -134,64 +134,15 @@ export default function Navbar() {
     <header className="sticky top-0 sm:top-2 z-50 px-2 sm:px-4 xl:px-6 w-full select-none transition-all duration-300">
       <div
         ref={navRef}
-        className={`relative max-w-[1440px] mx-auto bg-white/88 backdrop-blur-2xl border transition-all duration-300 ${
+        className={`relative max-w-[1440px] mx-auto bg-white/95 backdrop-blur-2xl border transition-all duration-300 ${
           isScrolled
-            ? 'border-slate-200/90 shadow-[0_16px_40px_-8px_rgba(16,27,53,0.12),0_1px_3px_rgba(0,0,0,0.03)]'
-            : 'border-white/95 shadow-[0_12px_36px_rgba(23,107,255,0.08),0_1px_3px_rgba(0,0,0,0.02)]'
+            ? 'border-slate-300/80 shadow-[0_16px_40px_-8px_rgba(16,27,53,0.16),0_2px_6px_rgba(16,27,53,0.04)]'
+            : 'border-slate-200/90 shadow-[0_12px_36px_rgba(16,27,53,0.1),0_2px_6px_rgba(16,27,53,0.03)]'
         } rounded-2xl sm:rounded-3xl`}
       >
-        
-        {/* ================================================================= */}
-        {/* TIER 1: Unified Luxury Micro-Announcement & Trust Strip           */}
-        {/* ================================================================= */}
-        <div className="px-3 sm:px-5 lg:px-6 xl:px-8 py-1 sm:py-1.5 border-b border-slate-200/60 rounded-t-2xl sm:rounded-t-3xl overflow-hidden bg-gradient-to-r from-white/60 via-[#F3F7FF]/50 to-white/60 flex items-center justify-between text-[11px] sm:text-xs">
-          
-          {/* Mobile Announcement */}
-          <div className="flex sm:hidden items-center justify-center w-full gap-2 text-center py-0.5">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-[#176BFF]/10 text-[#176BFF] border border-[#176BFF]/20">
-              <Sparkles className="w-2.5 h-2.5 text-[#176BFF]" />
-              AURA 2026
-            </span>
-            <span className="text-[11px] text-[#101B35] font-medium truncate">
-              Code <strong className="text-[#176BFF] font-bold">AURA10</strong> • Extra 10% Off All Models
-            </span>
-          </div>
-
-          {/* Desktop Announcement Strip */}
-          <div className="hidden sm:flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#176BFF]/10 text-[#176BFF] border border-[#176BFF]/20 shadow-2xs">
-              <Sparkles className="w-3 h-3 text-[#176BFF]" />
-              AURA LAUNCH EVENT
-            </span>
-            <span className="text-[#64748B] font-medium text-[11.5px]">
-              Use code <strong className="text-[#176BFF] font-bold tracking-wider">AURA10</strong> for instant 10% savings on all Aura Series
-            </span>
-          </div>
-
-          {/* Desktop Trust & Support Markers */}
-          <div className="hidden sm:flex items-center divide-x divide-slate-300/60 text-[#64748B] text-[11px]">
-            <span className="flex items-center gap-1.5 px-3 hover:text-[#176BFF] transition-colors">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#176BFF]" />
-              2-Year Pan-India Home Warranty
-            </span>
-            <span className="hidden md:flex items-center gap-1.5 px-3 hover:text-[#176BFF] transition-colors">
-              <Truck className="w-3.5 h-3.5 text-[#176BFF]" />
-              Free White-Glove Installation
-            </span>
-            <a
-              href="tel:18002002872"
-              className="hidden lg:flex items-center gap-1.5 pl-3 hover:text-[#176BFF] transition-colors font-semibold text-[#101B35]"
-              title="Aura Concierge Helpline"
-            >
-              <Headphones className="w-3.5 h-3.5 text-[#176BFF]" />
-              Support: 1800-200-AURA
-            </a>
-          </div>
-
-        </div>
 
         {/* ================================================================= */}
-        {/* TIER 2: Main Primary Navigation Row                                */}
+        {/* Main Primary Navigation Row                                       */}
         {/* ================================================================= */}
         <div className="px-3 sm:px-5 lg:px-6 xl:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2 xl:gap-3">
         
@@ -520,24 +471,7 @@ export default function Navbar() {
               Audio<span className="hidden xl:inline"> & Sound</span>
             </Link>
 
-            {/* 6. Compare Link with Dynamic Counter Badge */}
-            <Link
-              to="/compare"
-              className={`flex items-center gap-1.5 px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-full transition-all duration-200 whitespace-nowrap ${
-                isCompareActive
-                  ? 'bg-[#176BFF]/10 text-[#176BFF] font-bold border border-[#176BFF]/25 shadow-2xs'
-                  : 'text-[#101B35] hover:text-[#176BFF] hover:bg-slate-100/60'
-              }`}
-            >
-              <span>Compare</span>
-              {compareList.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#176BFF] text-white shadow-xs">
-                  {compareList.length}
-                </span>
-              )}
-            </Link>
-
-            {/* 7. Support & Heritage Dropdown */}
+            {/* 6. Support & Heritage Dropdown */}
             <div
               className="relative py-1"
               onMouseEnter={() => handleMouseEnter('support')}
@@ -722,8 +656,8 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden max-w-[1440px] mx-auto mt-2 bg-white/96 backdrop-blur-3xl border border-slate-200/80 rounded-3xl p-4 sm:p-5 shadow-[0_24px_60px_rgba(16,27,53,0.18)] space-y-4 animate-in slide-in-from-top-3 duration-250 max-h-[82vh] overflow-y-auto">
           
-          {/* Top Quick Actions Bar (Wishlist, Compare, Account) */}
-          <div className="grid grid-cols-3 gap-2 pb-3 border-b border-slate-100">
+          {/* Top Quick Actions Bar (Wishlist, Account) */}
+          <div className="grid grid-cols-2 gap-2 pb-3 border-b border-slate-100">
             <Link
               to="/wishlist"
               onClick={() => setMobileMenuOpen(false)}
@@ -731,15 +665,6 @@ export default function Navbar() {
             >
               <Heart className="w-4 h-4 text-rose-500 mb-1" />
               <span className="text-[11px] font-semibold">Wishlist ({wishlist.length})</span>
-            </Link>
-
-            <Link
-              to="/compare"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-[#F8FAFF] border border-slate-100 hover:border-[#176BFF]/30 text-[#101B35] transition-all"
-            >
-              <Scale className="w-4 h-4 text-[#176BFF] mb-1" />
-              <span className="text-[11px] font-semibold">Compare ({compareList.length})</span>
             </Link>
 
             <Link

@@ -268,9 +268,63 @@ app.get('/api/check-pincode/:pincode', (req, res) => {
   });
 });
 
-// 3. Categories API
+// 3. Categories API (with live dynamic product counts)
 app.get('/api/categories', (req, res) => {
-  res.json({ success: true, categories });
+  const dynamicCategories = categories.map(cat => {
+    const cName = (cat.name || '').toLowerCase();
+    const cSlug = (cat.slug || '').toLowerCase();
+    const count = products.filter(p => {
+      const pCat = (p.category || '').toLowerCase();
+      if (cSlug === 'televisions' || cName === 'televisions') {
+        return p.screenSize !== undefined || ['google tvs', 'qled tvs', 'webos tvs', 'smart led tvs', 'led tv', 'televisions', 'tv'].includes(pCat);
+      }
+      return pCat.includes(cName) || pCat.includes(cSlug) || cName.includes(pCat);
+    }).length;
+    return { ...cat, count };
+  });
+  res.json({ success: true, categories: dynamicCategories });
+});
+
+// Admin Category CRUD
+app.post('/api/admin/categories', requireAdmin, (req, res) => {
+  const { name, image } = req.body;
+  if (!name || !name.trim()) {
+    return res.status(400).json({ success: false, message: 'Category name is required' });
+  }
+  const cleanName = name.trim();
+  const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (categories.some(c => c.slug === slug || c.name.toLowerCase() === cleanName.toLowerCase())) {
+    return res.status(400).json({ success: false, message: 'Category already exists' });
+  }
+  const newCategory = {
+    id: `cat-${slug}-${Date.now()}`,
+    name: cleanName,
+    slug,
+    count: 0,
+    image: image || '/images/televisions/dt-65qgt4k.webp'
+  };
+  categories.push(newCategory);
+  res.status(201).json({ success: true, category: newCategory });
+});
+
+app.put('/api/admin/categories/:id', requireAdmin, (req, res) => {
+  const idx = categories.findIndex(c => c.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ success: false, message: 'Category not found' });
+  const { name, image } = req.body;
+  const cleanName = name ? name.trim() : categories[idx].name;
+  const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  categories[idx] = {
+    ...categories[idx],
+    name: cleanName,
+    slug,
+    image: image !== undefined ? image : categories[idx].image
+  };
+  res.json({ success: true, category: categories[idx] });
+});
+
+app.delete('/api/admin/categories/:id', requireAdmin, (req, res) => {
+  categories = categories.filter(c => c.id !== req.params.id);
+  res.json({ success: true, message: 'Category deleted' });
 });
 
 // 4. Coupon Verification

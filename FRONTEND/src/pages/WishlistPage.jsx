@@ -1,12 +1,22 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 export default function WishlistPage() {
-  const { wishlist, toggleWishlist, addToCart, setCartDrawerOpen } = useStore();
+  const { user, wishlist, toggleWishlist, addToCart, setCartDrawerOpen } = useStore();
+  const navigate = useNavigate();
 
   const handleMoveToCart = (product) => {
+    if (!user) {
+      navigate('/login', {
+        state: {
+          from: window.location.pathname + window.location.search,
+          authNotice: 'Please sign in or register to add products to your cart.'
+        }
+      });
+      return;
+    }
     addToCart(product, 1);
     toggleWishlist(product);
     setCartDrawerOpen(true);

@@ -4,7 +4,7 @@ import { X, ShoppingBag, ArrowRight, Check } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 export default function QuickViewModal() {
-  const { quickViewProduct, setQuickViewProduct, addToCart, setCartDrawerOpen } = useStore();
+  const { user, quickViewProduct, setQuickViewProduct, addToCart, setCartDrawerOpen } = useStore();
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -28,6 +28,16 @@ export default function QuickViewModal() {
   const product = quickViewProduct;
 
   const handleAddAndClose = () => {
+    if (!user) {
+      setQuickViewProduct(null);
+      navigate('/login', {
+        state: {
+          from: window.location.pathname + window.location.search,
+          authNotice: 'Please sign in or register to add products to your cart.'
+        }
+      });
+      return;
+    }
     addToCart(product, 1);
     setQuickViewProduct(null);
     setCartDrawerOpen(true);
