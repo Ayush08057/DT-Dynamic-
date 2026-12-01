@@ -15,9 +15,9 @@ const loadWishlist = (user) => {
 };
 
 const getCartKey = (user) => {
-  if (!user) return null;
+  if (!user || user.role === 'admin') return null;
   const identifier = user.id || user._id || user.email || 'default';
-  return user.role === 'admin' ? `dt_cart_admin_${identifier}` : `dt_cart_user_${identifier}`;
+  return `dt_cart_user_${identifier}`;
 };
 
 const loadCart = (user) => {
