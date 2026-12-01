@@ -259,7 +259,7 @@ export default function Navbar() {
 
               {/* Televisions Dropdown Card */}
               {activeDropdown === 'tv' && (
-                <div className="absolute top-[calc(100%+8px)] -left-12 xl:left-0 w-[580px] bg-white/[0.98] backdrop-blur-3xl border border-slate-200/80 rounded-3xl shadow-[0_24px_70px_rgba(16,27,53,0.18),0_8px_24px_rgba(23,107,255,0.08)] p-5.5 animate-in fade-in-0 zoom-in-95 duration-200 z-50 before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+                <div className="absolute top-[calc(100%+8px)] -left-12 xl:left-0 w-[580px] max-w-[calc(100vw-2rem)] whitespace-normal bg-white/[0.98] backdrop-blur-3xl border border-slate-200/80 rounded-3xl shadow-[0_24px_70px_rgba(16,27,53,0.18),0_8px_24px_rgba(23,107,255,0.08)] p-6 animate-in fade-in-0 zoom-in-95 duration-200 z-50 before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
                   <div className="grid grid-cols-2 gap-5 pb-4 border-b border-slate-100">
                     
                     {/* By Display Technology */}
@@ -409,7 +409,7 @@ export default function Navbar() {
               </button>
 
               {activeDropdown === 'appliances' && (
-                <div className="absolute top-[calc(100%+8px)] -left-20 xl:left-0 w-[520px] bg-white/[0.98] backdrop-blur-3xl border border-slate-200/80 rounded-3xl shadow-[0_24px_70px_rgba(16,27,53,0.18),0_8px_24px_rgba(23,107,255,0.08)] p-5.5 animate-in fade-in-0 zoom-in-95 duration-200 z-50 before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+                <div className="absolute top-[calc(100%+8px)] -left-20 xl:left-0 w-[540px] max-w-[calc(100vw-2rem)] whitespace-normal bg-white/[0.98] backdrop-blur-3xl border border-slate-200/80 rounded-3xl shadow-[0_24px_70px_rgba(16,27,53,0.18),0_8px_24px_rgba(23,107,255,0.08)] p-6 animate-in fade-in-0 zoom-in-95 duration-200 z-50 before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
                   <div className="grid grid-cols-2 gap-5 pb-4 border-b border-slate-100">
                     
                     {/* Washing Machines */}
@@ -563,7 +563,7 @@ export default function Navbar() {
               </button>
 
               {activeDropdown === 'support' && (
-                <div className="absolute top-[calc(100%+8px)] right-0 w-72 bg-white/[0.98] backdrop-blur-3xl border border-slate-200/80 rounded-3xl shadow-[0_24px_70px_rgba(16,27,53,0.18),0_8px_24px_rgba(23,107,255,0.08)] p-3 animate-in fade-in-0 zoom-in-95 duration-200 z-50 space-y-1 before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
+                <div className="absolute top-[calc(100%+8px)] right-0 w-72 max-w-[calc(100vw-2rem)] whitespace-normal bg-white/[0.98] backdrop-blur-3xl border border-slate-200/80 rounded-3xl shadow-[0_24px_70px_rgba(16,27,53,0.18),0_8px_24px_rgba(23,107,255,0.08)] p-3.5 animate-in fade-in-0 zoom-in-95 duration-200 z-50 space-y-1 before:content-[''] before:absolute before:-top-3 before:left-0 before:right-0 before:h-3">
                   <Link
                     to="/track-order"
                     onClick={() => setActiveDropdown(null)}

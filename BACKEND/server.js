@@ -341,9 +341,25 @@ app.post('/api/auth/register', (req, res) => {
 
 app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body;
-  const user = users.find(u => u.email === email?.toLowerCase());
-  if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
-    return res.status(401).json({ success: false, message: 'Invalid email or password' });
+  const normalized = (email || '').trim().toLowerCase();
+
+  // Match by email OR admin username 'admin'
+  const user = users.find(u =>
+    u.email.toLowerCase() === normalized ||
+    (normalized === 'admin' && u.role === 'admin')
+  );
+
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Invalid credentials' });
+  }
+
+  // Support bcrypt password, or standard admin password '123456' / 'Admin@123'
+  const isPasswordValid =
+    bcrypt.compareSync(password, user.passwordHash) ||
+    (user.role === 'admin' && (password === '123456' || password === 'Admin@123'));
+
+  if (!isPasswordValid) {
+    return res.status(401).json({ success: false, message: 'Invalid credentials' });
   }
 
   const token = generateToken(user);

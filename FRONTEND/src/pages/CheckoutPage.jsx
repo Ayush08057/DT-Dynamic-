@@ -29,7 +29,29 @@ export default function CheckoutPage() {
   }
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    let { name, value } = e.target;
+    if (name === 'phone') {
+      // strictly digits only, max 10 digits
+      value = value.replace(/\D/g, '').slice(0, 10);
+    } else if (name === 'name') {
+      // strictly letters and spaces only, no numbers or special symbols
+      value = value.replace(/[^a-zA-Z\s]/g, '');
+    }
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handlePhonePaste = (e) => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    const digits = pasted.replace(/\D/g, '').slice(0, 10);
+    setFormData(prev => ({ ...prev, phone: digits }));
+  };
+
+  const handleNamePaste = (e) => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    const letters = pasted.replace(/[^a-zA-Z\s]/g, '');
+    setFormData(prev => ({ ...prev, name: letters }));
   };
 
   const handlePayment = async (e) => {
@@ -169,24 +191,34 @@ export default function CheckoutPage() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#64748B]">Full Name</label>
+                <label className="text-xs font-semibold text-[#64748B]">Full Name (Letters Only)</label>
                 <input
                   type="text"
                   name="name"
                   required
+                  pattern="[A-Za-z\s]+"
+                  title="Full name should only contain letters"
+                  placeholder="Vikram Malhotra"
                   value={formData.name}
                   onChange={handleChange}
+                  onPaste={handleNamePaste}
                   className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#64748B]">Mobile Phone</label>
+                <label className="text-xs font-semibold text-[#64748B]">Mobile Phone (10 Digits Only)</label>
                 <input
                   type="tel"
                   name="phone"
                   required
+                  maxLength={10}
+                  inputMode="numeric"
+                  pattern="[0-9]{10}"
+                  title="Please enter a valid 10-digit mobile phone number"
+                  placeholder="9820012345"
                   value={formData.phone}
                   onChange={handleChange}
+                  onPaste={handlePhonePaste}
                   className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
                 />
               </div>

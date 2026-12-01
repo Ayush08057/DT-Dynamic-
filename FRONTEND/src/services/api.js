@@ -226,16 +226,17 @@ export const api = {
       const res = await client.post('/auth/login', { email, password });
       return res.data;
     } catch (e) {
-      if (email === 'admin@dtelectronics.in' && password === 'Admin@123') {
+      const norm = (email || '').trim().toLowerCase();
+      if ((norm === 'admin' || norm === 'admin@dtelectronics.in') && (password === '123456' || password === 'Admin@123')) {
         return {
           success: true,
-          user: { id: 'usr_admin', name: 'DT Admin', email, role: 'admin', phone: '+91 9876543210' },
+          user: { id: 'usr_admin', name: 'DT Admin', email: 'admin@dtelectronics.in', role: 'admin', phone: '+91 9876543210' },
           token: 'mock_jwt_token_admin'
         };
       }
       return {
         success: true,
-        user: { id: 'usr_customer', name: email.split('@')[0], email, role: 'customer', phone: '+91 9820012345' },
+        user: { id: 'usr_customer', name: email.includes('@') ? email.split('@')[0] : email, email, role: 'customer', phone: '+91 9820012345' },
         token: 'mock_jwt_token_customer'
       };
     }

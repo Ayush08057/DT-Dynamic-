@@ -33,6 +33,11 @@ export default function App() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const cursorSpotlightRef = useRef(null);
 
+  // Scroll to top on every route change so clicking footer links directly goes to the item
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname, location.search]);
+
   useEffect(() => {
     const handleScroll = () => {
       setShowBackToTop(window.scrollY > 150);

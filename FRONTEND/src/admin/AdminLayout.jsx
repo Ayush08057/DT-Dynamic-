@@ -23,7 +23,7 @@ export default function AdminLayout() {
         <ShieldAlert className="w-12 h-12 text-red-500 mx-auto" />
         <h2 className="text-xl font-bold text-[#101B35]">Administrator Access Required</h2>
         <p className="text-xs text-[#64748B]">
-          Please sign in with administrator credentials (admin@dtelectronics.in).
+          Please sign in with administrator credentials (ID: Admin, Password: 123456).
         </p>
         <Link
           to="/login"
@@ -49,7 +49,7 @@ export default function AdminLayout() {
     <div className="min-h-screen bg-[#F3F7FF] flex flex-col lg:flex-row text-[#101B35]">
       
       {/* Admin Sidebar */}
-      <aside className="w-full lg:w-64 bg-white/90 backdrop-blur-2xl border-b lg:border-b-0 lg:border-r border-slate-200/80 p-6 flex flex-col justify-between shrink-0 shadow-sm">
+      <aside className="w-full lg:w-64 bg-white/90 backdrop-blur-2xl border-b lg:border-b-0 lg:border-r border-slate-200/80 p-6 flex flex-col justify-between shrink-0 shadow-sm lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto z-30">
         <div className="space-y-8">
           
           {/* Logo */}

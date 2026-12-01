@@ -19,7 +19,29 @@ export default function LoginPage() {
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    let { name, value } = e.target;
+    if (name === 'phone') {
+      // strictly digits only, max 10 digits
+      value = value.replace(/\D/g, '').slice(0, 10);
+    } else if (name === 'name') {
+      // strictly letters and spaces only, no numbers or special symbols
+      value = value.replace(/[^a-zA-Z\s]/g, '');
+    }
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handlePhonePaste = (e) => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    const digits = pasted.replace(/\D/g, '').slice(0, 10);
+    setFormData(prev => ({ ...prev, phone: digits }));
+  };
+
+  const handleNamePaste = (e) => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+    const letters = pasted.replace(/[^a-zA-Z\s]/g, '');
+    setFormData(prev => ({ ...prev, name: letters }));
   };
 
   const handleSubmit = async (e) => {
@@ -31,11 +53,16 @@ export default function LoginPage() {
       if (isRegister) {
         const res = await api.register(formData.name, formData.email, formData.password, formData.phone);
         login(res.user, res.token);
+        navigate('/account');
       } else {
         const res = await api.login(formData.email, formData.password);
         login(res.user, res.token);
+        if (res.user?.role === 'admin') {
+          navigate('/admin');
+        } else {
+          navigate('/account');
+        }
       }
-      navigate('/account');
     } catch (err) {
       setErrorMsg(err.message || 'Authentication error');
     } finally {
@@ -45,7 +72,7 @@ export default function LoginPage() {
 
   const handleQuickDemoAdmin = async () => {
     setLoading(true);
-    const res = await api.login('admin@dtelectronics.in', 'Admin@123');
+    const res = await api.login('Admin', '123456');
     login(res.user, res.token);
     navigate('/admin');
   };
@@ -97,16 +124,19 @@ export default function LoginPage() {
           
           {isRegister && (
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#64748B]">Full Name</label>
+              <label className="text-xs font-semibold text-[#64748B]">Full Name (Letters Only)</label>
               <div className="relative">
                 <User className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   name="name"
                   required
+                  pattern="[A-Za-z\s]+"
+                  title="Full name should only contain letters"
                   placeholder="Vikram Malhotra"
                   value={formData.name}
                   onChange={handleChange}
+                  onPaste={handleNamePaste}
                   className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs pl-10 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
                 />
               </div>
@@ -114,14 +144,15 @@ export default function LoginPage() {
           )}
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-[#64748B]">Email Address</label>
+            <label className="text-xs font-semibold text-[#64748B]">Email Address or Admin ID</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="email"
+                type="text"
                 name="email"
                 required
-                placeholder="vikram@example.com"
+                autoComplete="username"
+                placeholder="Email address or Admin ID (Admin)"
                 value={formData.email}
                 onChange={handleChange}
                 className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs pl-10 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
@@ -131,16 +162,21 @@ export default function LoginPage() {
 
           {isRegister && (
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#64748B]">Phone Number</label>
+              <label className="text-xs font-semibold text-[#64748B]">Mobile Phone (10 Digits)</label>
               <div className="relative">
                 <Phone className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="tel"
                   name="phone"
                   required
+                  maxLength={10}
+                  inputMode="numeric"
+                  pattern="[0-9]{10}"
+                  title="Please enter a valid 10-digit mobile number"
                   placeholder="9820012345"
                   value={formData.phone}
                   onChange={handleChange}
+                  onPaste={handlePhonePaste}
                   className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs pl-10 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
                 />
               </div>
