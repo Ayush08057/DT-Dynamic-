@@ -226,6 +226,10 @@ export const api = {
       const res = await client.post('/auth/login', { email, password });
       return res.data;
     } catch (e) {
+      // If the backend responded with an auth/validation error (e.g. 401 Invalid credentials), do not bypass it
+      if (e.response) {
+        throw new Error(e.response.data?.message || 'Invalid credentials. Please register first if you are a new customer.');
+      }
       const norm = (email || '').trim().toLowerCase();
       if ((norm === 'admin' || norm === 'admin@dtelectronics.in') && (password === '123456' || password === 'Admin@123')) {
         return {
@@ -234,11 +238,23 @@ export const api = {
           token: 'mock_jwt_token_admin'
         };
       }
-      return {
-        success: true,
-        user: { id: 'usr_customer', name: email.includes('@') ? email.split('@')[0] : email, email, role: 'customer', phone: '+91 9820012345' },
-        token: 'mock_jwt_token_customer'
-      };
+      if (norm === 'vikram@example.com' && password === 'Customer@123') {
+        return {
+          success: true,
+          user: { id: 'usr_customer_001', name: 'Vikram Malhotra', email: 'vikram@example.com', role: 'customer', phone: '+91 9820012345' },
+          token: 'mock_jwt_token_customer'
+        };
+      }
+      const offlineUsers = JSON.parse(localStorage.getItem('dt_registered_users') || '[]');
+      const matched = offlineUsers.find(u => u.email.toLowerCase() === norm && u.password === password);
+      if (matched) {
+        return {
+          success: true,
+          user: { id: matched.id, name: matched.name, email: matched.email, role: 'customer', phone: matched.phone },
+          token: 'mock_jwt_token_customer'
+        };
+      }
+      throw new Error('Account not found or invalid credentials. Please register before signing in.');
     }
   },
 
@@ -247,9 +263,20 @@ export const api = {
       const res = await client.post('/auth/register', { name, email, password, phone });
       return res.data;
     } catch (e) {
+      if (e.response) {
+        throw new Error(e.response.data?.message || 'Registration failed');
+      }
+      const norm = (email || '').trim().toLowerCase();
+      const offlineUsers = JSON.parse(localStorage.getItem('dt_registered_users') || '[]');
+      if (offlineUsers.some(u => u.email.toLowerCase() === norm) || norm === 'vikram@example.com' || norm === 'admin@dtelectronics.in') {
+        throw new Error('An account with this email already exists');
+      }
+      const newUser = { id: `usr_${Date.now()}`, name, email: norm, password, phone: phone || '' };
+      offlineUsers.push(newUser);
+      localStorage.setItem('dt_registered_users', JSON.stringify(offlineUsers));
       return {
         success: true,
-        user: { id: `usr_${Date.now()}`, name, email, role: 'customer', phone },
+        user: { id: newUser.id, name: newUser.name, email: newUser.email, role: 'customer', phone: newUser.phone },
         token: 'mock_jwt_token_customer'
       };
     }
@@ -320,35 +347,76 @@ export const api = {
       const res = await client.get('/admin/overview');
       return res.data;
     } catch (e) {
+      const offlineUsers = JSON.parse(localStorage.getItem('dt_registered_users') || '[]');
       return {
         success: true,
         metrics: {
-          totalRevenue: 2489500,
-          totalOrders: 48,
-          totalCustomers: 41,
+          totalRevenue: 0,
+          completedPaidCount: 0,
+          totalOrders: 0,
+          totalCustomers: offlineUsers.length + 1,
           totalProducts: seedProducts.length,
-          pendingOrders: 14,
-          lowStockCount: 2
+          pendingOrders: 0,
+          lowStockCount: seedProducts.filter(p => (p.stockCount || 0) < 10).length
         },
-        recentOrders: [
+        recentOrders: []
+      };
+    }
+  },
+
+  async getAdminOrders() {
+    try {
+      const res = await client.get('/admin/orders');
+      return res.data;
+    } catch (e) {
+      return { success: true, count: 0, orders: [] };
+    }
+  },
+
+  async updateOrderStatus(id, status, note) {
+    const res = await client.patch(`/admin/orders/${id}/status`, { status, note });
+    return res.data;
+  },
+
+  async getAdminCustomers() {
+    try {
+      const res = await client.get('/admin/customers');
+      return res.data;
+    } catch (e) {
+      const offlineUsers = JSON.parse(localStorage.getItem('dt_registered_users') || '[]');
+      return {
+        success: true,
+        count: offlineUsers.length + 1,
+        customers: [
           {
-            _id: "ord_101",
-            orderNumber: "DT-AURA-84721",
-            user: { name: "Aditya Roy", email: "aditya@example.com" },
-            orderStatus: "Dispatched",
-            pricing: { totalAmount: 54990 },
-            createdAt: new Date().toISOString()
+            _id: 'usr_customer_001',
+            name: 'Vikram Malhotra',
+            email: 'vikram@example.com',
+            phone: '+91 9820012345',
+            addresses: [{ street: 'Penthouse 14B, Sky Heights, Bandra West', city: 'Mumbai', state: 'Maharashtra', pincode: '400050' }],
+            orderCount: 1,
+            totalSpent: 52490
           },
-          {
-            _id: "ord_102",
-            orderNumber: "DT-AURA-84722",
-            user: { name: "Pooja Verma", email: "pooja@example.com" },
-            orderStatus: "Processing",
-            pricing: { totalAmount: 38990 },
-            createdAt: new Date().toISOString()
-          }
+          ...offlineUsers.map(u => ({
+            _id: u.id,
+            name: u.name,
+            email: u.email,
+            phone: u.phone || '',
+            addresses: [],
+            orderCount: 0,
+            totalSpent: 0
+          }))
         ]
       };
+    }
+  },
+
+  async getUserOrders() {
+    try {
+      const res = await client.get('/orders/user');
+      return res.data;
+    } catch (e) {
+      return { success: true, count: 0, orders: [] };
     }
   }
 };

@@ -1,5 +1,21 @@
 import { create } from 'zustand';
 
+const getWishlistKey = (user) => {
+  if (!user) return 'dt_wishlist_guest';
+  const identifier = user.id || user._id || user.email || 'default';
+  return user.role === 'admin' ? `dt_wishlist_admin_${identifier}` : `dt_wishlist_user_${identifier}`;
+};
+
+const loadWishlist = (user) => {
+  try {
+    return JSON.parse(localStorage.getItem(getWishlistKey(user)) || '[]');
+  } catch {
+    return [];
+  }
+};
+
+const initialUser = JSON.parse(localStorage.getItem('dt_user') || 'null');
+
 export const useStore = create((set, get) => ({
   // Cart
   cart: JSON.parse(localStorage.getItem('dt_cart') || '[]'),
@@ -76,8 +92,8 @@ export const useStore = create((set, get) => ({
     };
   },
 
-  // Wishlist
-  wishlist: JSON.parse(localStorage.getItem('dt_wishlist') || '[]'),
+  // Wishlist (isolated per account/guest so guest likes never leak into admin or other accounts)
+  wishlist: loadWishlist(initialUser),
   toggleWishlist: (product) => {
     const wishlist = get().wishlist;
     const exists = wishlist.some(item => item._id === product._id);
@@ -87,7 +103,7 @@ export const useStore = create((set, get) => ({
     } else {
       updated = [...wishlist, product];
     }
-    localStorage.setItem('dt_wishlist', JSON.stringify(updated));
+    localStorage.setItem(getWishlistKey(get().user), JSON.stringify(updated));
     set({ wishlist: updated });
   },
 
@@ -116,17 +132,17 @@ export const useStore = create((set, get) => ({
   },
 
   // Auth
-  user: JSON.parse(localStorage.getItem('dt_user') || 'null'),
+  user: initialUser,
   token: localStorage.getItem('dt_token') || null,
   login: (user, token) => {
     localStorage.setItem('dt_user', JSON.stringify(user));
     localStorage.setItem('dt_token', token);
-    set({ user, token });
+    set({ user, token, wishlist: loadWishlist(user) });
   },
   logout: () => {
     localStorage.removeItem('dt_user');
     localStorage.removeItem('dt_token');
-    set({ user: null, token: null });
+    set({ user: null, token: null, wishlist: loadWishlist(null) });
   },
 
   // UI Modals

@@ -37,11 +37,14 @@ export default function AdminLayout() {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/login', { replace: true });
   };
 
   const navLinks = [
-    { to: '/admin', label: 'Overview & KPIs', icon: LayoutDashboard },
+    { to: '/admin', label: 'Overview', icon: LayoutDashboard },
+    { to: '/admin/revenue', label: 'Total Revenue', icon: Tag },
+    { to: '/admin/orders', label: 'Customer Orders', icon: ShoppingBag },
+    { to: '/admin/customers', label: 'Registered Buyers', icon: Users },
     { to: '/admin/products', label: 'Product Inventory & Pricing', icon: Tv }
   ];
 
@@ -101,11 +104,12 @@ export default function AdminLayout() {
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
           <button
+            type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs text-red-500 hover:bg-red-50 transition-colors font-medium"
+            className="w-full flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs text-red-600 hover:bg-red-50 transition-colors font-semibold"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Exit Admin</span>
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>

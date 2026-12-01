@@ -942,20 +942,26 @@ export default function ProductManagement() {
 
       {/* 4. MODAL: ADD NEW PRODUCT */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-[#101B35]/40 backdrop-blur-md p-4 overflow-y-auto flex items-center justify-center">
-          <div className="relative bg-white/95 backdrop-blur-2xl border border-white/95 rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-8">
+        <div className="fixed inset-0 z-50 bg-[#101B35]/40 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white/95 backdrop-blur-2xl border border-white/95 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
             
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="shrink-0 flex items-center justify-between px-6 sm:px-8 py-4 sm:py-5 border-b border-slate-100 bg-white/95">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#176BFF]" />
                 <h3 className="text-lg font-bold text-[#101B35]">Add New Product to Aura Catalog</h3>
               </div>
-              <button onClick={() => setShowAddModal(false)} className="text-[#64748B] hover:text-[#101B35]">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                aria-label="Close Add Product Form"
+                title="Close"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-[#64748B] hover:text-[#101B35] flex items-center justify-center transition-colors shrink-0"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveAdd} className="space-y-5 text-xs">
+            <form onSubmit={handleSaveAdd} className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-5 text-xs">
               
               {/* Product Name & Model */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1122,20 +1128,26 @@ export default function ProductManagement() {
 
       {/* 5. MODAL: EDIT PRODUCT (IMAGES, SPECS, PRICES & OFFERS) */}
       {editingProduct && (
-        <div className="fixed inset-0 z-50 bg-[#101B35]/40 backdrop-blur-md p-4 overflow-y-auto flex items-center justify-center">
-          <div className="relative bg-white/95 backdrop-blur-2xl border border-white/95 rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200 my-8">
+        <div className="fixed inset-0 z-50 bg-[#101B35]/40 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white/95 backdrop-blur-2xl border border-white/95 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
             
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="shrink-0 flex items-center justify-between px-6 sm:px-8 py-4 sm:py-5 border-b border-slate-100 bg-white/95">
               <div>
                 <span className="text-[10px] font-bold uppercase text-[#176BFF] tracking-wider block">Comprehensive Product & Gallery Editor</span>
                 <h3 className="text-lg font-bold text-[#101B35] truncate max-w-md">{editingProduct.name}</h3>
               </div>
-              <button onClick={() => setEditingProduct(null)} className="text-[#64748B] hover:text-[#101B35]">
+              <button
+                type="button"
+                onClick={() => setEditingProduct(null)}
+                aria-label="Close Edit Product Form"
+                title="Close"
+                className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-[#64748B] hover:text-[#101B35] flex items-center justify-center transition-colors shrink-0"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="space-y-5 text-xs">
+            <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-5 text-xs">
               
               {/* Product Title & Model */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

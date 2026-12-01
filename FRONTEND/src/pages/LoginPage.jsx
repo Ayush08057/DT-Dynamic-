@@ -64,7 +64,7 @@ export default function LoginPage() {
         }
       }
     } catch (err) {
-      setErrorMsg(err.message || 'Authentication error');
+      setErrorMsg(err.response?.data?.message || err.message || 'Authentication error');
     } finally {
       setLoading(false);
     }

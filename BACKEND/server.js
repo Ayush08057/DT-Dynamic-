@@ -7,7 +7,6 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
-import connectDB from './config/db.js';
 import { seedProducts, seedCategories } from './data/seedProducts.js';
 
 dotenv.config();
@@ -327,7 +326,8 @@ app.post('/api/auth/register', (req, res) => {
     passwordHash: bcrypt.hashSync(password, 10),
     role: 'customer',
     phone: phone || '',
-    addresses: []
+    addresses: [],
+    createdAt: new Date().toISOString()
   };
   users.push(newUser);
 
@@ -507,7 +507,11 @@ app.get('/api/orders/user', authenticate, (req, res) => {
 
 // 8. Admin APIs
 app.get('/api/admin/overview', requireAdmin, (req, res) => {
-  const totalRevenue = orders.reduce((sum, o) => sum + (o.pricing?.totalAmount || 0), 0);
+  // Total Revenue is calculated ONLY from orders that are completed/paid (not cancelled)
+  const completedPaidOrders = orders.filter(
+    o => o.payment?.status === 'completed' && o.orderStatus !== 'Cancelled'
+  );
+  const totalRevenue = completedPaidOrders.reduce((sum, o) => sum + (o.pricing?.totalAmount || 0), 0);
   const totalOrders = orders.length;
   const pendingOrders = orders.filter(o => o.orderStatus !== 'Delivered' && o.orderStatus !== 'Cancelled').length;
   const lowStockCount = products.filter(p => p.stockCount < 10).length;
@@ -516,6 +520,7 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
     success: true,
     metrics: {
       totalRevenue,
+      completedPaidCount: completedPaidOrders.length,
       totalOrders,
       totalCustomers: users.filter(u => u.role === 'customer').length,
       totalProducts: products.length,
@@ -528,7 +533,31 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
 });
 
 app.get('/api/admin/orders', requireAdmin, (req, res) => {
-  res.json({ success: true, orders });
+  res.json({ success: true, count: orders.length, orders });
+});
+
+app.get('/api/admin/customers', requireAdmin, (req, res) => {
+  const customers = users
+    .filter(u => u.role === 'customer')
+    .map(u => {
+      const custOrders = orders.filter(
+        o => o.user?.userId === u._id || o.user?.email?.toLowerCase() === u.email.toLowerCase()
+      );
+      const totalSpent = custOrders
+        .filter(o => o.payment?.status === 'completed' && o.orderStatus !== 'Cancelled')
+        .reduce((sum, o) => sum + (o.pricing?.totalAmount || 0), 0);
+      return {
+        _id: u._id,
+        name: u.name,
+        email: u.email,
+        phone: u.phone || '',
+        addresses: u.addresses || [],
+        orderCount: custOrders.length,
+        totalSpent,
+        createdAt: u.createdAt || null
+      };
+    });
+  res.json({ success: true, count: customers.length, customers });
 });
 
 app.patch('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
@@ -615,11 +644,10 @@ app.delete('/api/admin/products/:id', requireAdmin, (req, res) => {
 });
 
 // Start Server
-app.listen(PORT, '0.0.0.0', async () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`=======================================================`);
   console.log(` DT Dynamic Televisions API Running on http://localhost:${PORT}`);
   console.log(` Mode: ${process.env.NODE_ENV || 'development'}`);
   console.log(` Seeded Products: ${products.length} Aura Models Available`);
   console.log(`=======================================================`);
-  await connectDB();
 });

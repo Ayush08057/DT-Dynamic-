@@ -5,35 +5,44 @@ import {
   Package,
   Users,
   Tv,
-  AlertTriangle,
+  Plus,
+  Minus,
   CheckCircle2,
   Clock,
-  ArrowUpRight,
-  Plus,
-  Minus
+  Mail,
+  Phone,
+  MapPin,
+  IndianRupee
 } from 'lucide-react';
 import { api } from '../services/api';
 
-export default function DashboardOverview() {
+export default function DashboardOverview({ activeSection = 'overview' }) {
   const [data, setData] = useState(null);
   const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const loadDashboard = async () => {
+    try {
+      const [dashRes, prodRes, ordRes, custRes] = await Promise.all([
+        api.getAdminOverview(),
+        api.getProducts(),
+        api.getAdminOrders(),
+        api.getAdminCustomers()
+      ]);
+      setData(dashRes);
+      setProducts(prodRes.products || []);
+      setOrders(ordRes.orders || []);
+      setCustomers(custRes.customers || []);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const loadDashboard = async () => {
-      try {
-        const [dashRes, prodRes] = await Promise.all([
-          api.getAdminOverview(),
-          api.getProducts()
-        ]);
-        setData(dashRes);
-        setProducts(prodRes.products || []);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
     loadDashboard();
   }, []);
 
@@ -46,19 +55,298 @@ export default function DashboardOverview() {
     }));
   };
 
+  const handleStatusChange = async (orderId, newStatus) => {
+    try {
+      await api.updateOrderStatus(orderId, newStatus);
+      await loadDashboard();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   if (loading) {
     return <div className="text-xs text-[#64748B] py-12">Loading Admin metrics...</div>;
   }
 
-  const metrics = data?.metrics || {
-    totalRevenue: 2489500,
-    totalOrders: 48,
-    totalCustomers: 41,
+  // Strictly calculate Total Revenue ONLY from orders with completed payment and not cancelled
+  const completedPaidOrders = orders.filter(
+    o => o.payment?.status === 'completed' && o.orderStatus !== 'Cancelled'
+  );
+  const calculatedRevenue = completedPaidOrders.reduce(
+    (sum, o) => sum + (o.pricing?.totalAmount || 0),
+    0
+  );
+  const calculatedTotalOrders = orders.length;
+  const calculatedPendingOrders = orders.filter(
+    o => o.orderStatus !== 'Delivered' && o.orderStatus !== 'Cancelled'
+  ).length;
+  const calculatedCustomersCount = customers.length || data?.metrics?.totalCustomers || 0;
+
+  const metrics = {
+    totalRevenue: calculatedRevenue,
+    completedPaidCount: completedPaidOrders.length,
+    totalOrders: calculatedTotalOrders,
+    totalCustomers: calculatedCustomersCount,
     totalProducts: products.length,
-    pendingOrders: 14,
-    lowStockCount: 2
+    pendingOrders: calculatedPendingOrders
   };
 
+  // SECTION: TOTAL REVENUE
+  if (activeSection === 'revenue') {
+    const totalGst = completedPaidOrders.reduce((sum, o) => sum + (o.pricing?.gstAmount || 0), 0);
+    return (
+      <div className="space-y-8">
+        <div>
+          <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest block">
+            Financial Analytics (Completed &amp; Paid Orders Only)
+          </span>
+          <h1 className="text-3xl font-black text-[#101B35] tracking-tight mt-1">
+            Total Revenue
+          </h1>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+            <div className="flex items-center justify-between text-[#64748B] text-xs">
+              <span>Verified Paid Revenue</span>
+              <IndianRupee className="w-4 h-4 text-emerald-600" />
+            </div>
+            <span className="text-2xl font-black text-[#101B35] block">
+              ₹{metrics.totalRevenue.toLocaleString('en-IN')}
+            </span>
+            <span className="text-[11px] text-emerald-600 font-semibold block">
+              From {completedPaidOrders.length} completed &amp; paid {completedPaidOrders.length === 1 ? 'order' : 'orders'}
+            </span>
+          </div>
+
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+            <div className="flex items-center justify-between text-[#64748B] text-xs">
+              <span>Embedded GST (18%)</span>
+              <TrendingUp className="w-4 h-4 text-[#176BFF]" />
+            </div>
+            <span className="text-2xl font-black text-[#101B35] block">
+              ₹{totalGst.toLocaleString('en-IN')}
+            </span>
+            <span className="text-[11px] text-[#64748B] block">
+              Included in paid invoice totals
+            </span>
+          </div>
+
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+            <div className="flex items-center justify-between text-[#64748B] text-xs">
+              <span>Average Order Value</span>
+              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
+            </div>
+            <span className="text-2xl font-black text-[#101B35] block">
+              ₹{completedPaidOrders.length > 0 ? Math.round(metrics.totalRevenue / completedPaidOrders.length).toLocaleString('en-IN') : 0}
+            </span>
+            <span className="text-[11px] text-[#64748B] block">
+              Across paid transactions
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-white/85 backdrop-blur-2xl border border-white/95 rounded-3xl p-6 sm:p-8 space-y-4 shadow-[0_15px_35px_rgba(23,107,255,0.06)]">
+          <h3 className="text-base font-bold text-[#101B35] uppercase tracking-wider">
+            Completed &amp; Paid Transactions ({completedPaidOrders.length})
+          </h3>
+          {completedPaidOrders.length === 0 ? (
+            <p className="text-xs text-[#64748B] py-6">No completed paid orders yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[#64748B] uppercase tracking-wider">
+                    <th className="pb-3">Order #</th>
+                    <th className="pb-3">Customer</th>
+                    <th className="pb-3">Payment ID</th>
+                    <th className="pb-3">Order Status</th>
+                    <th className="pb-3 text-right">Amount Received</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {completedPaidOrders.map((ord) => (
+                    <tr key={ord._id} className="hover:bg-[#F0F6FF]/40 transition-colors">
+                      <td className="py-3 font-mono font-bold text-[#176BFF]">{ord.orderNumber}</td>
+                      <td className="py-3 font-semibold text-[#101B35]">{ord.user?.name || 'Customer'}</td>
+                      <td className="py-3 font-mono text-[#64748B]">{ord.payment?.razorpayPaymentId || 'Verified'}</td>
+                      <td className="py-3">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
+                          {ord.orderStatus}
+                        </span>
+                      </td>
+                      <td className="py-3 text-right font-bold text-[#101B35]">
+                        ₹{(ord.pricing?.totalAmount || 0).toLocaleString('en-IN')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // SECTION: CUSTOMER ORDERS
+  if (activeSection === 'orders') {
+    return (
+      <div className="space-y-8">
+        <div>
+          <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest block">
+            Order Fulfillment &amp; Tracking
+          </span>
+          <h1 className="text-3xl font-black text-[#101B35] tracking-tight mt-1">
+            Customer Orders ({orders.length})
+          </h1>
+        </div>
+
+        <div className="bg-white/85 backdrop-blur-2xl border border-white/95 rounded-3xl p-6 sm:p-8 space-y-4 shadow-[0_15px_35px_rgba(23,107,255,0.06)]">
+          {orders.length === 0 ? (
+            <p className="text-xs text-[#64748B] py-8 text-center">No customer orders placed yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[#64748B] uppercase tracking-wider">
+                    <th className="pb-3">Order #</th>
+                    <th className="pb-3">Buyer</th>
+                    <th className="pb-3">Items</th>
+                    <th className="pb-3">Payment</th>
+                    <th className="pb-3">Total</th>
+                    <th className="pb-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {orders.map((ord) => (
+                    <tr key={ord._id} className="hover:bg-[#F0F6FF]/40 transition-colors">
+                      <td className="py-3.5 font-mono font-bold text-[#176BFF] whitespace-nowrap">{ord.orderNumber}</td>
+                      <td className="py-3.5">
+                        <span className="font-bold text-[#101B35] block">{ord.user?.name || 'Customer'}</span>
+                        <span className="text-[11px] text-[#64748B]">{ord.user?.email}</span>
+                      </td>
+                      <td className="py-3.5 max-w-xs">
+                        <span className="text-[#101B35] font-medium block truncate">
+                          {ord.items?.map(i => `${i.name} (x${i.quantity})`).join(', ') || 'Aura Product'}
+                        </span>
+                      </td>
+                      <td className="py-3.5">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          ord.payment?.status === 'completed'
+                            ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20'
+                            : 'bg-amber-500/10 text-amber-700 border border-amber-500/20'
+                        }`}>
+                          {ord.payment?.status || 'pending'}
+                        </span>
+                      </td>
+                      <td className="py-3.5 font-bold text-[#101B35] whitespace-nowrap">
+                        ₹{(ord.pricing?.totalAmount || 0).toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <select
+                          value={ord.orderStatus}
+                          onChange={(e) => handleStatusChange(ord._id, e.target.value)}
+                          className="px-2.5 py-1.5 rounded-xl bg-[#F8FAFF] border border-slate-200 text-xs font-semibold text-[#101B35] focus:outline-none focus:border-[#176BFF]"
+                        >
+                          <option value="Order Placed">Order Placed</option>
+                          <option value="Processing">Processing</option>
+                          <option value="Dispatched">Dispatched</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // SECTION: REGISTERED BUYERS
+  if (activeSection === 'customers') {
+    return (
+      <div className="space-y-8">
+        <div>
+          <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest block">
+            Customer Directory
+          </span>
+          <h1 className="text-3xl font-black text-[#101B35] tracking-tight mt-1">
+            Registered Buyers ({customers.length})
+          </h1>
+        </div>
+
+        <div className="bg-white/85 backdrop-blur-2xl border border-white/95 rounded-3xl p-6 sm:p-8 space-y-4 shadow-[0_15px_35px_rgba(23,107,255,0.06)]">
+          {customers.length === 0 ? (
+            <p className="text-xs text-[#64748B] py-8 text-center">No registered customers found.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 text-[#64748B] uppercase tracking-wider">
+                    <th className="pb-3">Customer</th>
+                    <th className="pb-3">Contact</th>
+                    <th className="pb-3">Location</th>
+                    <th className="pb-3">Orders</th>
+                    <th className="pb-3 text-right">Total Spent</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {customers.map((cust) => {
+                    const addr = cust.addresses?.[0];
+                    return (
+                      <tr key={cust._id} className="hover:bg-[#F0F6FF]/40 transition-colors">
+                        <td className="py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-[#176BFF]/10 text-[#176BFF] font-bold flex items-center justify-center shrink-0">
+                              {cust.name?.charAt(0)?.toUpperCase() || 'C'}
+                            </div>
+                            <span className="font-bold text-[#101B35]">{cust.name}</span>
+                          </div>
+                        </td>
+                        <td className="py-3.5 space-y-0.5">
+                          <span className="flex items-center gap-1 text-[#101B35]">
+                            <Mail className="w-3 h-3 text-[#176BFF]" />
+                            {cust.email}
+                          </span>
+                          {cust.phone && (
+                            <span className="flex items-center gap-1 text-[#64748B]">
+                              <Phone className="w-3 h-3 text-[#64748B]" />
+                              {cust.phone}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 text-[#64748B]">
+                          {addr ? (
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="w-3 h-3 text-[#176BFF]" />
+                              {addr.city}, {addr.state}
+                            </span>
+                          ) : (
+                            'Pan-India'
+                          )}
+                        </td>
+                        <td className="py-3.5 font-bold text-[#101B35]">{cust.orderCount || 0}</td>
+                        <td className="py-3.5 text-right font-bold text-emerald-700">
+                          ₹{(cust.totalSpent || 0).toLocaleString('en-IN')}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // DEFAULT SECTION: OVERVIEW
   return (
     <div className="space-y-8">
       
@@ -75,20 +363,20 @@ export default function DashboardOverview() {
       {/* 4 Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         
-        <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+        <Link to="/admin/revenue" className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)] hover:shadow-[0_14px_34px_rgba(23,107,255,0.12)] transition-all">
           <div className="flex items-center justify-between text-[#64748B] text-xs">
             <span>Total Revenue</span>
             <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
           <span className="text-2xl font-black text-[#101B35] block">
-            ₹{metrics.totalRevenue?.toLocaleString('en-IN')}
+            ₹{metrics.totalRevenue.toLocaleString('en-IN')}
           </span>
           <span className="text-[11px] text-emerald-600 font-semibold block">
-            +18.4% this month
+            {metrics.completedPaidCount} Completed &amp; Paid {metrics.completedPaidCount === 1 ? 'Order' : 'Orders'}
           </span>
-        </div>
+        </Link>
 
-        <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+        <Link to="/admin/orders" className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)] hover:shadow-[0_14px_34px_rgba(23,107,255,0.12)] transition-all">
           <div className="flex items-center justify-between text-[#64748B] text-xs">
             <span>Total Orders</span>
             <Package className="w-4 h-4 text-[#176BFF]" />
@@ -99,9 +387,9 @@ export default function DashboardOverview() {
           <span className="text-[11px] text-[#176BFF] font-semibold block">
             {metrics.pendingOrders} Active in Transit
           </span>
-        </div>
+        </Link>
 
-        <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+        <Link to="/admin/customers" className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)] hover:shadow-[0_14px_34px_rgba(23,107,255,0.12)] transition-all">
           <div className="flex items-center justify-between text-[#64748B] text-xs">
             <span>Registered Buyers</span>
             <Users className="w-4 h-4 text-[#176BFF]" />
@@ -112,9 +400,9 @@ export default function DashboardOverview() {
           <span className="text-[11px] text-[#64748B] block">
             Pan-India customer base
           </span>
-        </div>
+        </Link>
 
-        <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
+        <Link to="/admin/products" className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 space-y-2 shadow-[0_10px_28px_rgba(23,107,255,0.06)] hover:shadow-[0_14px_34px_rgba(23,107,255,0.12)] transition-all">
           <div className="flex items-center justify-between text-[#64748B] text-xs">
             <span>Catalogue Models</span>
             <Tv className="w-4 h-4 text-indigo-500" />
@@ -125,7 +413,7 @@ export default function DashboardOverview() {
           <span className="text-[11px] text-[#64748B] block">
             Complete Aura Series
           </span>
-        </div>
+        </Link>
 
       </div>
 
@@ -134,7 +422,7 @@ export default function DashboardOverview() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-[#101B35] uppercase tracking-wider">
-              Aura Catalog Stock & Inventory ({products.length} Products)
+              Aura Catalog Stock &amp; Inventory ({products.length} Products)
             </h3>
             <p className="text-xs text-[#64748B]">
               Adjust stock levels in real time or manage full pricing, discounts, and offers.
@@ -144,7 +432,7 @@ export default function DashboardOverview() {
             to="/admin/products"
             className="btn-primary-blue px-4 py-2 rounded-full font-bold text-xs uppercase tracking-wider shrink-0 inline-flex items-center gap-1.5 self-start sm:self-auto"
           >
-            <span>Product & Pricing Control &rarr;</span>
+            <span>Product &amp; Pricing Control &rarr;</span>
           </Link>
         </div>
 

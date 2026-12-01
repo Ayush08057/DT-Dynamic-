@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
-import { ChevronUp, MessageCircle } from 'lucide-react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronUp, MessageCircle, ArrowLeft } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
@@ -29,9 +29,19 @@ import ProductManagement from './admin/ProductManagement';
 
 export default function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const isHomePage = location.pathname === '/';
   const isAdminRoute = location.pathname.startsWith('/admin');
   const [showBackToTop, setShowBackToTop] = useState(false);
   const cursorSpotlightRef = useRef(null);
+
+  const handleBack = () => {
+    if (window.history.state && window.history.state.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   // Scroll to top on every route change so clicking footer links directly goes to the item
   useEffect(() => {
@@ -139,9 +149,24 @@ export default function App() {
 
       {/* Foreground Content Stack */}
       <div className="relative z-10 flex-1 flex flex-col">
-        {/* Customer Unified Floating Header (Hidden on Admin Routes) */}
-        {!isAdminRoute && (
+        {/* Customer Unified Floating Header (Shown ONLY on Landing Page) */}
+        {isHomePage && (
           <Navbar />
+        )}
+
+        {/* Back Navigation Option (Shown on all non-landing storefront pages) */}
+        {!isHomePage && !isAdminRoute && (
+          <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 xl:px-8 pt-4 sm:pt-5">
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/85 hover:bg-white backdrop-blur-xl border border-slate-200/80 text-xs sm:text-sm font-semibold text-[#101B35] hover:text-[#176BFF] shadow-[0_4px_14px_rgba(16,27,53,0.06)] hover:shadow-[0_6px_20px_rgba(23,107,255,0.12)] transition-all group"
+              aria-label="Go back"
+            >
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+              <span>Back</span>
+            </button>
+          </div>
         )}
 
         {/* Main Routed Content */}
@@ -170,18 +195,20 @@ export default function App() {
 
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<DashboardOverview />} />
-              <Route path="orders" element={<DashboardOverview />} />
+              <Route index element={<DashboardOverview activeSection="overview" />} />
+              <Route path="revenue" element={<DashboardOverview activeSection="revenue" />} />
+              <Route path="orders" element={<DashboardOverview activeSection="orders" />} />
+              <Route path="customers" element={<DashboardOverview activeSection="customers" />} />
               <Route path="products" element={<ProductManagement />} />
-              <Route path="coupons" element={<DashboardOverview />} />
+              <Route path="coupons" element={<DashboardOverview activeSection="overview" />} />
             </Route>
           </Routes>
         </main>
 
-        {/* Customer Overlays & Footer (Hidden on Admin Routes) */}
+        {/* Customer Overlays & Footer (Footer Shown ONLY on Landing Page) */}
         {!isAdminRoute && (
           <>
-            <Footer />
+            {isHomePage && <Footer />}
             <FloatingCompareBar />
 
             {/* Floating Back-to-Top Button (Fixed to Viewport, Bottom-Left) */}
