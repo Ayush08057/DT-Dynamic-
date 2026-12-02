@@ -27,6 +27,7 @@ export default function ProductCard({ product }) {
 
   const handleAddToCart = (e) => {
     e.stopPropagation();
+    if (user?.role === 'admin') return;
     if (!user) {
       navigate('/login', {
         state: {
@@ -65,7 +66,11 @@ export default function ProductCard({ product }) {
         <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
           {/* Wishlist Toggle */}
           <button
-            onClick={(e) => { e.stopPropagation(); toggleWishlist(product); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (user?.role === 'admin') return;
+              toggleWishlist(product);
+            }}
             className={`w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center transition-all ${
               isWishlisted
                 ? 'bg-rose-50 text-rose-500 border border-rose-200 shadow-xs'

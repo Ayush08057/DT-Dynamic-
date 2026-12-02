@@ -2,13 +2,16 @@ import { create } from 'zustand';
 
 const getWishlistKey = (user) => {
   if (!user) return 'dt_wishlist_guest';
+  if (user.role === 'admin') return null;
   const identifier = user.id || user._id || user.email || 'default';
-  return user.role === 'admin' ? `dt_wishlist_admin_${identifier}` : `dt_wishlist_user_${identifier}`;
+  return `dt_wishlist_user_${identifier}`;
 };
 
 const loadWishlist = (user) => {
+  const key = getWishlistKey(user);
+  if (!key) return [];
   try {
-    return JSON.parse(localStorage.getItem(getWishlistKey(user)) || '[]');
+    return JSON.parse(localStorage.getItem(key) || '[]');
   } catch {
     return [];
   }
@@ -39,7 +42,7 @@ export const useStore = create((set, get) => ({
   
   addToCart: (product, quantity = 1) => {
     const currentUser = get().user;
-    if (!currentUser) {
+    if (!currentUser || currentUser.role === 'admin') {
       return false;
     }
     const cart = get().cart;
@@ -117,9 +120,13 @@ export const useStore = create((set, get) => ({
     };
   },
 
-  // Wishlist (isolated per account/guest so guest likes never leak into admin or other accounts)
+  // Wishlist (isolated per account/guest; disabled for admin)
   wishlist: loadWishlist(initialUser),
   toggleWishlist: (product) => {
+    const currentUser = get().user;
+    if (currentUser?.role === 'admin') {
+      return;
+    }
     const wishlist = get().wishlist;
     const exists = wishlist.some(item => item._id === product._id);
     let updated;
@@ -128,7 +135,8 @@ export const useStore = create((set, get) => ({
     } else {
       updated = [...wishlist, product];
     }
-    localStorage.setItem(getWishlistKey(get().user), JSON.stringify(updated));
+    const key = getWishlistKey(currentUser);
+    if (key) localStorage.setItem(key, JSON.stringify(updated));
     set({ wishlist: updated });
   },
 

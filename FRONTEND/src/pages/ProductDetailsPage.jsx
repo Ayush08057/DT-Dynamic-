@@ -191,6 +191,7 @@ export default function ProductDetailsPage() {
   };
 
   const handleAddToCart = () => {
+    if (user?.role === 'admin') return;
     if (!user) {
       navigate('/login', {
         state: {
@@ -206,6 +207,7 @@ export default function ProductDetailsPage() {
   };
 
   const handleBuyNow = () => {
+    if (user?.role === 'admin') return;
     if (!user) {
       navigate('/login', {
         state: {
@@ -462,7 +464,10 @@ export default function ProductDetailsPage() {
               {/* Wishlist Quick Button */}
               <div className="flex items-center gap-2 ml-auto">
                 <button
-                  onClick={() => toggleWishlist(product)}
+                  onClick={() => {
+                    if (user?.role === 'admin') return;
+                    toggleWishlist(product);
+                  }}
                   className={`p-3 rounded-full border transition-all ${
                     isWishlisted ? 'bg-red-500/15 text-red-500 border-red-500/30 shadow-xs' : 'bg-white/80 border-white/95 text-[#64748B] hover:text-red-500 shadow-xs'
                   }`}

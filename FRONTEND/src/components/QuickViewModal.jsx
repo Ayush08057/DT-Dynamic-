@@ -28,6 +28,7 @@ export default function QuickViewModal() {
   const product = quickViewProduct;
 
   const handleAddAndClose = () => {
+    if (user?.role === 'admin') return;
     if (!user) {
       setQuickViewProduct(null);
       navigate('/login', {
