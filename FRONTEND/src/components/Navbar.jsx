@@ -146,23 +146,25 @@ export default function Navbar() {
         {/* ================================================================= */}
         <div className="px-3 sm:px-5 lg:px-6 xl:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2 xl:gap-3">
         
-          {/* LEFT: Brand Identity (Logo with Metallic Gold Crest) */}
+          {/* LEFT: Brand Identity (Luxury Brushed-Gold Metallic Crest) */}
           <div className="flex items-center shrink-0">
-            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group" aria-label="DT Dynamic Electronics Home">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#F5D888] via-[#D6AD55] to-[#997322] flex items-center justify-center shadow-[0_4px_14px_rgba(214,173,85,0.3)] ring-1 ring-white/60 shrink-0 group-hover:scale-105 transition-transform duration-200">
-                <Tv className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-white drop-shadow-xs" />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1 leading-none">
-                  <span className="text-sm sm:text-base font-black tracking-wider text-[#101B35] uppercase font-display group-hover:text-[#176BFF] transition-colors">
-                    DT
-                  </span>
-                  <span className="text-sm sm:text-base font-light tracking-wider text-[#101B35] uppercase font-display">
-                    DYNAMIC
-                  </span>
+            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group" aria-label="DT Dynamic Electronics Home">
+              <div
+                className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200 shadow-[0_6px_16px_rgba(153,115,34,0.38),inset_0_1px_1px_rgba(255,248,214,0.85),inset_0_-2px_4px_rgba(102,72,14,0.45)] border border-[#B88C32]"
+                style={{
+                  background: 'conic-gradient(from 135deg at 50% 50%, #C89B3C 0deg, #F6DE97 65deg, #B5872B 140deg, #F2D37D 220deg, #9A6E1C 295deg, #C89B3C 360deg)'
+                }}
+              >
+                <div className="w-[30px] h-[30px] sm:w-[34px] sm:h-[34px] rounded-[9px] border border-[#FFF4C8]/45 flex items-center justify-center">
+                  <Tv className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white drop-shadow-[0_1px_2px_rgba(80,52,8,0.65)]" strokeWidth={2.2} />
                 </div>
-                <span className="text-[7.5px] sm:text-[8px] tracking-[0.28em] uppercase text-[#B8903B] font-extrabold leading-tight mt-0.5">
-                  AURA SERIES 2026
+              </div>
+              <div className="flex items-baseline gap-1.5 leading-none">
+                <span className="text-base sm:text-lg font-black tracking-wide text-[#0A1328] uppercase font-serif group-hover:text-[#176BFF] transition-colors">
+                  DT
+                </span>
+                <span className="text-base sm:text-lg font-normal tracking-[0.14em] text-[#0A1328] uppercase font-sans">
+                  DYNAMIC
                 </span>
               </div>
             </Link>

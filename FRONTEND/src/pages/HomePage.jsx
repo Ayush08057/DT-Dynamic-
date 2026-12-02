@@ -202,15 +202,15 @@ export default function HomePage() {
       
       {/* COHESIVE SHOWROOM STACK: HERO SHOWCASE + OFFERS TICKER + BENEFITS BAR */}
       <div className="space-y-2.5 sm:space-y-3">
-        {/* SECTION 1: VISIONOS LIGHT GLASSMORPHISM HERO SHOWROOM (CINEMATIC FULL-STAGE OVERLAPPING) */}
+        {/* SECTION 1: FULL-BLEED TELEVISION HERO SHOWROOM */}
         <section
-          className="relative max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-1 sm:pt-1.5 pb-0 select-none"
+          className="relative w-full pt-1 sm:pt-1.5 pb-0 select-none"
         >
         {/* Soft Ambient Light Glow */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-r from-[#8BC5FF]/30 via-[#176BFF]/15 to-[#8BC5FF]/30 rounded-full blur-[140px] pointer-events-none -z-10" />
 
-        {/* Crisp High-Contrast HD Television Hero Canvas */}
-        <div className="relative w-full sm:h-[520px] md:h-[560px] lg:h-[600px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex flex-col sm:flex-row sm:items-center sm:justify-center">
+        {/* Crisp High-Contrast HD Television Hero Canvas (Full-Bleed Edge-to-Edge) */}
+        <div className="relative w-full sm:h-[520px] md:h-[560px] lg:h-[600px] overflow-hidden border-y border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex flex-col sm:flex-row sm:items-center sm:justify-center">
           
           {/* Mobile-Only Responsive Top TV Stage (Uncropped, Zero HUD Overlap) */}
           <div className="sm:hidden relative w-full aspect-[16/10] overflow-hidden bg-[#DCE5F4]">
@@ -243,7 +243,7 @@ export default function HomePage() {
             <img
               src={activeSlide.image}
               alt={activeSlide.titleLine1}
-              className="relative z-10 w-full h-full object-contain object-center transition-opacity duration-500 ease-out"
+              className="relative z-10 w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
             />
 
             {/* Subtle edge contrast only behind the left HUD card; keep TV screen crystal clear */}
