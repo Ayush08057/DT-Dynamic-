@@ -19,6 +19,14 @@ client.interceptors.request.use((config) => {
   return config;
 });
 
+const isTVProduct = (p) =>
+  p.screenSize !== undefined || /tv|television|qled|webos|google/i.test(p.category || '');
+
+const normalizeFallbackProduct = (p) =>
+  isTVProduct(p)
+    ? { ...p, inStock: p.inStock !== false }
+    : { ...p, inStock: false, stockCount: 0 };
+
 export const api = {
   // Products
   async getProducts(params = {}) {
@@ -27,7 +35,7 @@ export const api = {
       return res.data;
     } catch (e) {
       // Local fallback
-      let filtered = [...seedProducts];
+      let filtered = seedProducts.map(normalizeFallbackProduct);
       if (params.category && params.category !== 'all') {
         const cat = params.category.toLowerCase();
         if (cat === 'tv' || cat === 'television' || cat === 'televisions' || cat === 'led tv') {
@@ -80,8 +88,9 @@ export const api = {
       const res = await client.get(`/products/${slugOrId}`);
       return res.data;
     } catch (e) {
-      const p = seedProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || seedProducts[0];
-      const related = seedProducts.filter(item => item._id !== p._id).slice(0, 4);
+      const rawP = seedProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || seedProducts[0];
+      const p = normalizeFallbackProduct(rawP);
+      const related = seedProducts.filter(item => item._id !== p._id).slice(0, 4).map(normalizeFallbackProduct);
       return { success: true, product: p, related };
     }
   },

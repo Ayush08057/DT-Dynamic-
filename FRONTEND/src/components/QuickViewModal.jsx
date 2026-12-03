@@ -26,8 +26,10 @@ export default function QuickViewModal() {
   if (!quickViewProduct) return null;
 
   const product = quickViewProduct;
+  const isOutOfStock = product.inStock === false || (product.stockCount !== undefined && Number(product.stockCount) <= 0);
 
   const handleAddAndClose = () => {
+    if (isOutOfStock) return;
     if (user?.role === 'admin') return;
     if (!user) {
       setQuickViewProduct(null);
@@ -131,10 +133,15 @@ export default function QuickViewModal() {
             <div className="space-y-2.5 pt-3 border-t border-slate-100">
               <button
                 onClick={handleAddAndClose}
-                className="btn-primary-blue w-full py-3 rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                disabled={isOutOfStock}
+                className={`w-full py-3 rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 ${
+                  isOutOfStock
+                    ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                    : 'btn-primary-blue'
+                }`}
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Add to Shopping Bag</span>
+                <span>{isOutOfStock ? 'Out of Stock' : 'Add to Shopping Bag'}</span>
               </button>
 
               <button

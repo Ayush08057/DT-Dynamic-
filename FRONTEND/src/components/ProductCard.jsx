@@ -15,6 +15,7 @@ export default function ProductCard({ product }) {
 
   const isWishlisted = wishlist.some(item => item._id === product._id);
   const isCompared = compareList.some(item => item._id === product._id);
+  const isOutOfStock = product.inStock === false || (product.stockCount !== undefined && Number(product.stockCount) <= 0);
 
   const handleCompareToggle = (e) => {
     e.stopPropagation();
@@ -27,6 +28,7 @@ export default function ProductCard({ product }) {
 
   const handleAddToCart = (e) => {
     e.stopPropagation();
+    if (isOutOfStock) return;
     if (user?.role === 'admin') return;
     if (!user) {
       navigate('/login', {
@@ -50,7 +52,12 @@ export default function ProductCard({ product }) {
         
         {/* Badges */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
-          {product.badge && (
+          {isOutOfStock && (
+            <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-slate-800 text-white shadow-sm">
+              Out of Stock
+            </span>
+          )}
+          {!isOutOfStock && product.badge && (
             <span className="px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-[#101B35] text-white shadow-sm">
               {product.badge}
             </span>
@@ -191,10 +198,15 @@ export default function ProductCard({ product }) {
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={handleAddToCart}
-              className="btn-primary-blue py-2 px-3 rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5"
+              disabled={isOutOfStock}
+              className={`py-2 px-3 rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 ${
+                isOutOfStock
+                  ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                  : 'btn-primary-blue'
+              }`}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
-              <span>Add to Bag</span>
+              <span>{isOutOfStock ? 'Out of Stock' : 'Add to Bag'}</span>
             </button>
             <Link
               to={`/product/${product.slug}`}

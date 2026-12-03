@@ -22,7 +22,15 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(morgan('dev'));
 
 // In-Memory Data Store (Provides guaranteed uptime & zero-dependency local demonstration)
-let products = [...seedProducts];
+// Default: Televisions are In Stock; non-TV categories start as Out of Stock (Admin can toggle dynamically)
+const isTVProduct = (p) =>
+  p.screenSize !== undefined || /tv|television|qled|webos|google/i.test(p.category || '');
+
+let products = seedProducts.map(p =>
+  isTVProduct(p)
+    ? { ...p, inStock: p.inStock !== false }
+    : { ...p, inStock: false, stockCount: 0 }
+);
 let categories = [...seedCategories];
 let users = [
   {

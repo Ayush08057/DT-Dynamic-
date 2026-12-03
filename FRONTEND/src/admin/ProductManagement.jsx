@@ -422,8 +422,16 @@ export default function ProductManagement() {
 
   const handleStockAdjust = async (product, delta) => {
     const newStock = Math.max(0, (product.stockCount || 0) + delta);
-    await api.updateProduct(product._id, { stockCount: newStock });
-    setProducts(products.map(p => p._id === product._id ? { ...p, stockCount: newStock } : p));
+    await api.updateProduct(product._id, { stockCount: newStock, inStock: newStock > 0 });
+    setProducts(products.map(p => p._id === product._id ? { ...p, stockCount: newStock, inStock: newStock > 0 } : p));
+  };
+
+  const handleToggleStockStatus = async (product) => {
+    const currentlyOut = product.inStock === false || (product.stockCount !== undefined && Number(product.stockCount) <= 0);
+    const nextInStock = currentlyOut;
+    const nextCount = nextInStock ? (product.stockCount > 0 ? product.stockCount : 25) : 0;
+    await api.updateProduct(product._id, { inStock: nextInStock, stockCount: nextCount });
+    setProducts(products.map(p => p._id === product._id ? { ...p, inStock: nextInStock, stockCount: nextCount } : p));
   };
 
   // Filtered display list
@@ -930,6 +938,17 @@ export default function ProductManagement() {
                           }`}>
                             {product.stockCount || 0}
                           </span>
+                          <button
+                            onClick={() => handleToggleStockStatus(product)}
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${
+                              product.inStock === false || (product.stockCount !== undefined && Number(product.stockCount) <= 0)
+                                ? 'bg-red-100 text-red-700 hover:bg-red-200'
+                                : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                            }`}
+                            title="Click to toggle In Stock / Out of Stock"
+                          >
+                            {product.inStock === false || (product.stockCount !== undefined && Number(product.stockCount) <= 0) ? 'Out of Stock' : 'In Stock'}
+                          </button>
                           <button
                             onClick={() => handleStockAdjust(product, 5)}
                             className="px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-[#176BFF] hover:bg-[#176BFF] hover:text-white font-bold transition-colors"

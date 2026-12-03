@@ -190,7 +190,10 @@ export default function ProductDetailsPage() {
     setPincodeLoading(false);
   };
 
+  const isOutOfStock = product.inStock === false || (product.stockCount !== undefined && Number(product.stockCount) <= 0);
+
   const handleAddToCart = () => {
+    if (isOutOfStock) return;
     if (user?.role === 'admin') return;
     if (!user) {
       navigate('/login', {
@@ -207,6 +210,7 @@ export default function ProductDetailsPage() {
   };
 
   const handleBuyNow = () => {
+    if (isOutOfStock) return;
     if (user?.role === 'admin') return;
     if (!user) {
       navigate('/login', {
@@ -472,16 +476,26 @@ export default function ProductDetailsPage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={handleAddToCart}
-                className="btn-glass-secondary py-3.5 rounded-full border border-[#176BFF]/30 text-[#176BFF] hover:bg-[#176BFF]/10 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                disabled={isOutOfStock}
+                className={`py-3.5 rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 ${
+                  isOutOfStock
+                    ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                    : 'btn-glass-secondary border border-[#176BFF]/30 text-[#176BFF] hover:bg-[#176BFF]/10'
+                }`}
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Add to Bag</span>
+                <span>{isOutOfStock ? 'Out of Stock' : 'Add to Bag'}</span>
               </button>
               <button
                 onClick={handleBuyNow}
-                className="btn-primary-blue py-3.5 rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(23,107,255,0.25)]"
+                disabled={isOutOfStock}
+                className={`py-3.5 rounded-full font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 ${
+                  isOutOfStock
+                    ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                    : 'btn-primary-blue shadow-[0_8px_24px_rgba(23,107,255,0.25)]'
+                }`}
               >
-                Buy Now
+                {isOutOfStock ? 'Currently Unavailable' : 'Buy Now'}
               </button>
             </div>
 
