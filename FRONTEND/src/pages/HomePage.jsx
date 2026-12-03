@@ -209,8 +209,8 @@ export default function HomePage() {
         {/* Soft Ambient Light Glow */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-r from-[#8BC5FF]/30 via-[#176BFF]/15 to-[#8BC5FF]/30 rounded-full blur-[140px] pointer-events-none -z-10" />
 
-        {/* Crisp High-Contrast HD Television Hero Canvas (Full-Bleed Edge-to-Edge) */}
-        <div className="relative w-full sm:h-[520px] md:h-[560px] lg:h-[600px] overflow-hidden border-y border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex flex-col sm:flex-row sm:items-center sm:justify-center">
+        {/* Crisp High-Contrast HD Television Hero Canvas (Compatible Across All Devices) */}
+        <div className="relative w-full sm:h-[460px] md:h-[520px] lg:h-[580px] xl:h-[620px] overflow-hidden border-y border-slate-200/90 shadow-[0_20px_50px_rgba(16,27,53,0.12)] bg-[#DCE5F4] flex flex-col sm:flex-row sm:items-center sm:justify-center">
           
           {/* Mobile-Only Responsive Top TV Stage (Uncropped, Zero HUD Overlap) */}
           <div className="sm:hidden relative w-full aspect-[16/10] overflow-hidden bg-[#DCE5F4]">
@@ -239,7 +239,7 @@ export default function HomePage() {
           </div>
 
           {/* Desktop & Tablet Full-Scene HD Television Showroom Stage */}
-          <div className="hidden sm:block absolute inset-0 z-10 w-full h-full overflow-hidden bg-gradient-to-br from-[#DCE5F4] via-[#E8EFFA] to-[#CFDDF2]">
+          <div className="hidden sm:block absolute inset-0 z-10 w-full h-full overflow-hidden bg-[#DCE5F4]">
             <img
               src={activeSlide.image}
               alt={activeSlide.titleLine1}
@@ -247,15 +247,16 @@ export default function HomePage() {
             />
 
             {/* Subtle edge contrast only behind the left HUD card; keep TV screen crystal clear */}
-            <div className="absolute inset-y-0 left-0 w-2/5 z-10 bg-gradient-to-r from-[#DCE5F4]/45 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute inset-y-0 left-0 w-2/5 z-10 bg-gradient-to-r from-[#DCE5F4]/60 via-[#DCE5F4]/20 to-transparent pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-20 z-10 bg-gradient-to-t from-[#0B1426]/10 to-transparent pointer-events-none" />
           </div>
 
-          {/* COMPACT SLEEK TEXT CLUSTER (Stacked cleanly below TV on mobile, floating glass HUD on desktop) */}
-          <div className="relative sm:absolute sm:inset-x-auto sm:bottom-0 sm:top-0 sm:left-0 z-20 flex items-end sm:items-center p-3 sm:p-0 sm:pl-12 lg:pl-14 sm:max-w-md lg:max-w-[420px]">
-            <div className="w-full sm:w-auto interactive-glass space-y-1.5 sm:space-y-3 bg-white/90 sm:bg-white/85 backdrop-blur-2xl p-3 sm:p-6 rounded-2xl sm:rounded-3xl border border-white/95 shadow-[0_15px_40px_rgba(23,107,255,0.12)] animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-left-4 duration-300">
+          {/* COMPACT SLEEK TEXT CLUSTER (Stacked cleanly below TV on mobile, floating glass HUD on tablet/desktop) */}
+          <div className="relative sm:absolute sm:inset-x-auto sm:bottom-0 sm:top-0 sm:left-0 z-20 flex items-end sm:items-center p-3.5 sm:p-0 sm:pl-8 md:pl-12 lg:pl-16 sm:max-w-[350px] md:max-w-[390px] lg:max-w-[430px]">
+            <div className="w-full sm:w-auto interactive-glass space-y-2 sm:space-y-3.5 bg-white/95 sm:bg-white/88 backdrop-blur-2xl p-4 sm:p-6 lg:p-7 rounded-2xl sm:rounded-3xl border border-white shadow-[0_20px_50px_rgba(16,27,53,0.14)] ring-1 ring-slate-900/5 animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-left-4 duration-300">
               
               {/* Compact Badge */}
-              <div className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-white/95 border border-white shadow-xs text-[#176BFF] text-[8.5px] sm:text-[10px] font-bold tracking-wider uppercase">
+              <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-[#176BFF]/8 border border-[#176BFF]/20 shadow-xs text-[#176BFF] text-[9px] sm:text-[10px] font-bold tracking-wider uppercase">
                 <BadgeIcon className="w-3 h-3 text-[#176BFF]" />
                 <span>{activeSlide.badgeText}</span>
               </div>

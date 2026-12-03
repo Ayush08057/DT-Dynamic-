@@ -22,10 +22,25 @@ client.interceptors.request.use((config) => {
 const isTVProduct = (p) =>
   p.screenSize !== undefined || /tv|television|qled|webos|google/i.test(p.category || '');
 
-const normalizeFallbackProduct = (p) =>
+// Initialize default stock state once (non-TVs start Out of Stock; Admin updates persist dynamically)
+const initializedSeedProducts = seedProducts.map(p =>
   isTVProduct(p)
     ? { ...p, inStock: p.inStock !== false }
-    : { ...p, inStock: false, stockCount: 0 };
+    : { ...p, inStock: false, stockCount: 0 }
+);
+
+const getProductOverrides = () => {
+  try {
+    return JSON.parse(localStorage.getItem('dt_admin_product_overrides') || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const applyProductOverride = (p) => {
+  const overrides = getProductOverrides();
+  return overrides[p._id] ? { ...p, ...overrides[p._id] } : p;
+};
 
 export const api = {
   // Products
@@ -34,8 +49,8 @@ export const api = {
       const res = await client.get('/products', { params });
       return res.data;
     } catch (e) {
-      // Local fallback
-      let filtered = seedProducts.map(normalizeFallbackProduct);
+      // Local fallback with Admin overrides applied
+      let filtered = initializedSeedProducts.map(applyProductOverride);
       if (params.category && params.category !== 'all') {
         const cat = params.category.toLowerCase();
         if (cat === 'tv' || cat === 'television' || cat === 'televisions' || cat === 'led tv') {
@@ -88,9 +103,9 @@ export const api = {
       const res = await client.get(`/products/${slugOrId}`);
       return res.data;
     } catch (e) {
-      const rawP = seedProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || seedProducts[0];
-      const p = normalizeFallbackProduct(rawP);
-      const related = seedProducts.filter(item => item._id !== p._id).slice(0, 4).map(normalizeFallbackProduct);
+      const rawP = initializedSeedProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || initializedSeedProducts[0];
+      const p = applyProductOverride(rawP);
+      const related = initializedSeedProducts.filter(item => item._id !== p._id).slice(0, 4).map(applyProductOverride);
       return { success: true, product: p, related };
     }
   },
@@ -379,10 +394,13 @@ export const api = {
       const res = await client.put(`/admin/products/${id}`, productData);
       return res.data;
     } catch (e) {
-      const idx = seedProducts.findIndex(p => p._id === id);
+      const overrides = getProductOverrides();
+      overrides[id] = { ...(overrides[id] || {}), ...productData };
+      localStorage.setItem('dt_admin_product_overrides', JSON.stringify(overrides));
+      const idx = initializedSeedProducts.findIndex(p => p._id === id);
       if (idx !== -1) {
-        seedProducts[idx] = { ...seedProducts[idx], ...productData };
-        return { success: true, product: seedProducts[idx] };
+        initializedSeedProducts[idx] = { ...initializedSeedProducts[idx], ...productData };
+        return { success: true, product: initializedSeedProducts[idx] };
       }
       return { success: false, message: 'Product not found' };
     }
