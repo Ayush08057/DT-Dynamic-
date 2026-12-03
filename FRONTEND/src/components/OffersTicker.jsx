@@ -15,16 +15,6 @@ export default function OffersTicker() {
       link: '/shop'
     },
     {
-      id: 'offer-2',
-      badge: 'NO-COST EMI',
-      badgeColor: 'bg-[#D6AD55]/20 text-[#854D0E] border-[#D6AD55]/40',
-      icon: CreditCard,
-      title: 'EASY FINANCING',
-      text: 'Zero down payment & No-Cost EMI starting from ₹960/month on major bank cards',
-      highlight: '₹960/mo',
-      link: '/shop'
-    },
-    {
       id: 'offer-3',
       badge: 'FREE SOUNDBAR',
       badgeColor: 'bg-[#176BFF]/10 text-[#176BFF] border-[#176BFF]/25',

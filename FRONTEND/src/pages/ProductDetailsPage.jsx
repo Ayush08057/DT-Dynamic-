@@ -387,16 +387,6 @@ export default function ProductDetailsPage() {
             <span className="text-[11px] text-[#64748B] block">
               Inclusive of all taxes & standard 18% GST invoice.
             </span>
-
-            {/* EMI Strip */}
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-[#101B35] font-medium">
-                No Cost EMI from <strong className="text-[#176BFF]">₹{(product.emiStarting || Math.round(product.sellingPrice / 9)).toLocaleString('en-IN')}/month</strong>
-              </span>
-              <span className="text-[10px] uppercase font-bold text-emerald-600 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                3/6/9 Months
-              </span>
-            </div>
           </div>
 
           {/* PIN Code Delivery Availability Checker */}
@@ -511,7 +501,7 @@ export default function ProductDetailsPage() {
             </div>
             <div className="p-3 rounded-2xl bg-white/80 border border-white/90 shadow-xs">
               <RotateCcw className="w-4 h-4 text-[#176BFF] mx-auto mb-1" />
-              <span className="font-semibold text-[#101B35] block">15-Day Exchange</span>
+              <span className="font-semibold text-[#101B35] block">7-Day Exchange</span>
               <span>Brand Replacement</span>
             </div>
           </div>

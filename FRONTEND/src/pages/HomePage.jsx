@@ -386,8 +386,8 @@ export default function HomePage() {
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-[#101B35]">No-Cost EMI</h4>
-              <p className="text-[11px] text-[#64748B]">From ₹960/mo</p>
+              <h4 className="text-xs sm:text-sm font-bold text-[#101B35]">7-Day Exchange</h4>
+              <p className="text-[11px] text-[#64748B]">Brand Replacement</p>
             </div>
           </div>
 

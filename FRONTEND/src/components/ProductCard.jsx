@@ -185,9 +185,6 @@ export default function ProductCard({ product }) {
                 ₹{product.mrp.toLocaleString('en-IN')}
               </span>
             </div>
-            <span className="text-[11px] text-[#64748B]">
-              EMI from ₹{product.emiStarting?.toLocaleString('en-IN')}/mo
-            </span>
           </div>
 
           {/* Action Buttons */}

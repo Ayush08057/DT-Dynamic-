@@ -299,7 +299,7 @@ export default function CheckoutPage() {
               3. Payment Method: Razorpay Secure Gateway
             </h3>
             <p className="text-xs text-[#64748B]">
-              Complete your payment securely via UPI (Google Pay, PhonePe, Paytm), Credit/Debit Card, Net Banking, or Eligible No-Cost EMI.
+              Complete your payment securely via UPI (Google Pay, PhonePe, Paytm), Credit/Debit Card, or Net Banking.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
               {['UPI', 'Google Pay', 'PhonePe', 'Visa', 'Mastercard', 'HDFC/ICICI EMI'].map(m => (

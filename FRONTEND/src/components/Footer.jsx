@@ -139,7 +139,7 @@ export default function Footer() {
               
               {/* WhatsApp */}
               <a
-                href="https://wa.me/918544840022?text=Hello%20DT%20Dynamic%20Televisions%20Support"
+                href="https://wa.me/919370967358?text=Hello%20DT%20Dynamic%20Televisions%20Support"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-emerald-500/30 text-emerald-700 hover:bg-white hover:text-emerald-800 hover:shadow-md transition-all font-semibold shadow-xs"
@@ -148,13 +148,13 @@ export default function Footer() {
                 <span>+91 85448 40022 (WhatsApp)</span>
               </a>
 
-              {/* Toll-Free */}
+              {/* DT Service Number */}
               <a
-                href="tel:18002002872"
+                href="tel:+919370967358"
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-[#176BFF]/30 text-[#176BFF] hover:bg-white hover:text-[#0052E0] hover:shadow-md transition-all font-semibold shadow-xs"
               >
                 <Phone className="w-4 h-4 text-[#176BFF]" />
-                <span>1800-200-AURA (Toll-Free)</span>
+                <span>+91 93709 67358 (DT Service)</span>
               </a>
 
               {/* Email */}
@@ -463,7 +463,7 @@ export default function Footer() {
             <span className="text-[#64748B] uppercase tracking-wider font-bold mr-1">
               Protected Checkout:
             </span>
-            {['Razorpay Verified', 'UPI / GPay / PhonePe', 'Visa Secure', 'Mastercard ID Check', 'RuPay', '0% No-Cost EMI'].map((badge) => (
+            {['Razorpay Verified', 'UPI / GPay / PhonePe', 'Visa Secure', 'Mastercard ID Check', 'RuPay'].map((badge) => (
               <span
                 key={badge}
                 className="px-2.5 py-1 rounded-lg bg-[#F8FAFF] border border-slate-200/90 text-[#101B35] font-semibold shadow-2xs"

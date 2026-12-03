@@ -172,7 +172,7 @@ export default function App() {
 
             {/* Floating Blue Aura Quick Chat Bubble (Fixed to Viewport, Bottom-Right) */}
             <a
-              href="https://wa.me/918544840022?text=Hi%2C%20I%20am%20interested%20in%20DT%20Dynamic%20Aura%20Series%20Televisions"
+              href="https://wa.me/919370967358?text=Hi%2C%20I%20am%20interested%20in%20DT%20Dynamic%20Aura%20Series%20Televisions"
               target="_blank"
               rel="noopener noreferrer"
               className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-r from-[#176BFF] to-[#0052E0] text-white shadow-[0_10px_30px_rgba(23,107,255,0.4)] hover:scale-105 transition-all flex items-center justify-center group"

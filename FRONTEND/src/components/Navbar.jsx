@@ -146,37 +146,24 @@ export default function Navbar() {
         {/* ================================================================= */}
         <div className="px-3 sm:px-5 lg:px-6 xl:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2 xl:gap-3">
         
-          {/* LEFT: Brand Identity (Enhanced Original DT Dynamic Televisions Logo) */}
+          {/* LEFT: Brand Identity (Final DT DYNAMIC® Logo) */}
           <div className="flex items-center shrink-0">
-            <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group" aria-label="DT Dynamic Televisions Home">
-              {/* Luxury Brushed-Gold & Obsidian Crest with Original D-Play + TV-Remote-T Mark */}
-              <div
-                className="relative w-16 h-10 sm:w-[74px] sm:h-11 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200 shadow-[0_6px_18px_rgba(10,19,40,0.28),inset_0_1px_1px_rgba(255,248,214,0.65)] border border-[#B88C32] p-[2px]"
-                style={{
-                  background: 'conic-gradient(from 135deg at 50% 50%, #C89B3C 0deg, #F6DE97 65deg, #B5872B 140deg, #F2D37D 220deg, #9A6E1C 295deg, #C89B3C 360deg)'
-                }}
-              >
-                <div className="w-full h-full rounded-[9px] bg-gradient-to-br from-[#0F1B36] via-[#132244] to-[#091224] flex items-center justify-center px-1.5 py-1 shadow-inner">
-                  <svg viewBox="0 0 120 72" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    {/* Original "D" with Play Triangle */}
-                    <path d="M6 14 L29 33 L6 52 Z" fill="#FFFFFF" />
-                    <path d="M17 10 H34 C50 10 59 19 59 33 C59 47 50 56 34 56 H17 V44 H33 C42 44 47 40 47 33 C47 26 42 22 33 22 H17 Z" fill="#FFFFFF" />
-                    {/* Original "T" formed by Widescreen TV + Signal Waves + Remote */}
-                    <rect x="66" y="10" width="48" height="23" rx="1.5" stroke="#FFFFFF" strokeWidth="3.5" fill="none" />
-                    <line x1="81" y1="36.5" x2="99" y2="36.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-                    <path d="M83 42 Q89.5 37.5 96 42" stroke="#F6DE97" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-                    <path d="M85 46.5 Q89.5 43 94 46.5" stroke="#F6DE97" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-                    <rect x="84" y="49.5" width="11" height="14" rx="2" fill="#FFFFFF" />
-                  </svg>
-                </div>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm sm:text-base font-black tracking-[0.12em] text-[#0A1328] uppercase leading-none group-hover:text-[#176BFF] transition-colors">
+            <Link to="/" className="flex items-center gap-2 sm:gap-2.5 group" aria-label="DT Dynamic Televisions Home">
+              {/* Exact DT Mark (D-Play + TV-Remote-T) */}
+              <svg viewBox="0 0 120 72" className="w-12 h-8 sm:w-14 sm:h-9 shrink-0 group-hover:scale-105 transition-transform duration-200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 14 L29 33 L6 52 Z" fill="#0A1328" />
+                <path d="M17 10 H34 C50 10 59 19 59 33 C59 47 50 56 34 56 H17 V44 H33 C42 44 47 40 47 33 C47 26 42 22 33 22 H17 Z" fill="#0A1328" />
+                <rect x="66" y="10" width="48" height="23" rx="1.5" stroke="#0A1328" strokeWidth="3.5" fill="none" />
+                <line x1="81" y1="36.5" x2="99" y2="36.5" stroke="#0A1328" strokeWidth="2.8" strokeLinecap="round" />
+                <path d="M83 42 Q89.5 37.5 96 42" stroke="#0A1328" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+                <path d="M85 46.5 Q89.5 43 94 46.5" stroke="#0A1328" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+                <rect x="84" y="49.5" width="11" height="14" rx="2" fill="#0A1328" />
+              </svg>
+              <div className="flex items-start leading-none">
+                <span className="text-2xl sm:text-[26px] font-black tracking-[0.06em] text-[#0A1328] uppercase leading-none group-hover:text-[#176BFF] transition-colors">
                   DYNAMIC
                 </span>
-                <span className="text-[8px] sm:text-[9px] font-extrabold tracking-[0.26em] text-[#A87F2A] uppercase leading-tight mt-0.5">
-                  TELEVISIONS
-                </span>
+                <sup className="text-[11px] sm:text-xs font-bold text-[#0A1328] ml-0.5 mt-0.5">®</sup>
               </div>
             </Link>
           </div>
@@ -877,8 +864,8 @@ export default function Navbar() {
           <div className="pt-2 text-center text-[11px] text-[#64748B] flex items-center justify-center gap-1.5">
             <Headphones className="w-3.5 h-3.5 text-[#176BFF]" />
             <span>Toll-Free Concierge: </span>
-            <a href="tel:18002002872" className="text-[#101B35] font-bold hover:text-[#176BFF]">
-              1800-200-AURA (2872)
+            <a href="tel:+919370967358" className="text-[#101B35] font-bold hover:text-[#176BFF]">
+              +91 93709 67358
             </a>
           </div>
 

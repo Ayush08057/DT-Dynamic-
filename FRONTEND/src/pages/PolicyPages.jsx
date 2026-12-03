@@ -70,10 +70,10 @@ export function WarrantyPage() {
         <div className="p-4 rounded-2xl bg-[#F8FAFF] border border-slate-100 flex items-center justify-between">
           <span className="font-semibold text-[#101B35]">Need Warranty Claim or Service Booking?</span>
           <a
-            href="tel:+918544840022"
+            href="tel:+919370967358"
             className="btn-primary-blue px-4 py-2 rounded-full font-bold text-xs uppercase"
           >
-            Call 1800-200-AURA
+            Call +91 93709 67358
           </a>
         </div>
       </div>
@@ -111,7 +111,7 @@ export function ShippingRefundPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-7">
       <div className="bg-white/85 backdrop-blur-xl border border-white/95 p-8 rounded-3xl space-y-2 text-center shadow-[0_10px_28px_rgba(23,107,255,0.06)]">
         <Truck className="w-12 h-12 text-[#176BFF] mx-auto" />
-        <h1 className="text-3xl font-black text-[#101B35]">Shipping & 15-Day Replacement Policy</h1>
+        <h1 className="text-3xl font-black text-[#101B35]">Shipping &amp; 7-Day Replacement Policy</h1>
         <p className="text-xs text-[#64748B]">
           White-glove transit and transparent replacement terms.
         </p>
@@ -123,9 +123,9 @@ export function ShippingRefundPage() {
           All televisions are packed in heavy-duty 7-ply honeycomb cushioned crates and shipped through specialized express carriers (BlueDart Express). Delivery is completed within 4 to 6 business days pan-India with 100% transit insurance.
         </p>
 
-        <h3 className="text-base font-bold text-[#101B35] uppercase pt-4">15-Day Replacement Guarantee:</h3>
+        <h3 className="text-base font-bold text-[#101B35] uppercase pt-4">7-Day Replacement Guarantee:</h3>
         <p>
-          In the rare event of transit damage or manufacturing defect verified during technician unboxing, DT Dynamic provides a 15-day immediate brand replacement without courier charges.
+          In the rare event of transit damage or manufacturing defect verified during technician unboxing, DT Dynamic provides a 7-day immediate brand replacement without courier charges.
         </p>
       </div>
     </div>
