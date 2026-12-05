@@ -29,6 +29,14 @@ const initializedSeedProducts = seedProducts.map(p =>
     : { ...p, inStock: false, stockCount: 0 }
 );
 
+const getCustomProducts = () => {
+  try {
+    return JSON.parse(localStorage.getItem('dt_admin_custom_products') || '[]');
+  } catch {
+    return [];
+  }
+};
+
 const getProductOverrides = () => {
   try {
     return JSON.parse(localStorage.getItem('dt_admin_product_overrides') || '{}');
@@ -49,8 +57,9 @@ export const api = {
       const res = await client.get('/products', { params });
       return res.data;
     } catch (e) {
-      // Local fallback with Admin overrides applied
-      let filtered = initializedSeedProducts.map(applyProductOverride);
+      // Local fallback with Admin custom products & overrides applied
+      const allProducts = [...getCustomProducts(), ...initializedSeedProducts];
+      let filtered = allProducts.map(applyProductOverride);
       if (params.category && params.category !== 'all') {
         const cat = params.category.toLowerCase();
         if (cat === 'tv' || cat === 'television' || cat === 'televisions' || cat === 'led tv') {
@@ -366,11 +375,13 @@ export const api = {
       const newProduct = {
         _id: `prod_${Date.now()}`,
         ...productData,
-        inStock: true,
+        inStock: productData.stockCount !== undefined ? Number(productData.stockCount) > 0 : true,
         rating: 5.0,
         reviewCount: 1
       };
-      seedProducts.unshift(newProduct);
+      const customProducts = getCustomProducts();
+      customProducts.unshift(newProduct);
+      localStorage.setItem('dt_admin_custom_products', JSON.stringify(customProducts));
       return { success: true, product: newProduct };
     }
   },
