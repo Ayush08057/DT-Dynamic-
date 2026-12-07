@@ -308,6 +308,13 @@ export default function HomePage() {
             </div>
           </div>
 
+          {/* Brand Mark Badge on Every Hero TV Slide */}
+          <div className="hidden sm:flex items-center gap-2 absolute bottom-5 right-6 z-20 px-3.5 py-1.5 rounded-full bg-[#0B1426]/75 backdrop-blur-md border border-white/20 shadow-lg pointer-events-none">
+            <span className="text-[11px] font-black tracking-[0.2em] text-white uppercase">
+              DT DYNAMIC<sup className="text-[8px] ml-0.5 font-bold">®</sup>
+            </span>
+          </div>
+
           {/* Floating Tech Badges Stack on TV slide */}
           {activeSlide.id === 'slide-tv-flagship' && (
             <div className="hidden sm:flex flex-col gap-1.5 absolute top-5 right-5 z-20">
