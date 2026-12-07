@@ -186,10 +186,10 @@ export default function ProductCard({ product }) {
           <div className="flex items-baseline justify-between">
             <div>
               <span className="text-lg font-black text-[#101B35]">
-                ₹{product.sellingPrice.toLocaleString('en-IN')}
+                ₹{(Number(product.sellingPrice) || 0).toLocaleString('en-IN')}
               </span>
               <span className="ml-2 text-xs text-[#64748B] line-through">
-                ₹{product.mrp.toLocaleString('en-IN')}
+                ₹{(Number(product.mrp) || 0).toLocaleString('en-IN')}
               </span>
             </div>
           </div>

@@ -18,7 +18,7 @@ import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import TrackOrderPage from './pages/TrackOrderPage';
 import LoginPage from './pages/LoginPage';
 import AccountPage from './pages/AccountPage';
-import { AboutPage, WarrantyPage, InstallationPage, ShippingRefundPage } from './pages/PolicyPages';
+import { AboutPage, WarrantyPage, InstallationPage, ShippingRefundPage, TermsPage } from './pages/PolicyPages';
 
 // Admin Pages
 import AdminLayout from './admin/AdminLayout';
@@ -138,7 +138,7 @@ export default function App() {
             <Route path="/shipping" element={<ShippingRefundPage />} />
             <Route path="/refunds" element={<ShippingRefundPage />} />
             <Route path="/privacy" element={<ShippingRefundPage />} />
-            <Route path="/terms" element={<ShippingRefundPage />} />
+            <Route path="/terms" element={<TermsPage />} />
 
             {/* Admin Routes */}
             <Route path="/admin" element={<AdminLayout />}>

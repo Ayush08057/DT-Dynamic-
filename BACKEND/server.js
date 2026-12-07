@@ -7,9 +7,19 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import Razorpay from 'razorpay';
 import { seedProducts, seedCategories } from './data/seedProducts.js';
 
-dotenv.config();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, '.env') });
+
+const razorpay = (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)
+  ? new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET
+    })
+  : null;
 
 const app = express();
 const PORT = process.env.PORT || 5005;
@@ -408,17 +418,17 @@ app.post('/api/auth/login', (req, res) => {
   // Match by email OR admin username 'admin'
   const user = users.find(u =>
     u.email.toLowerCase() === normalized ||
-    (normalized === 'admin' && u.role === 'admin')
+    (normalized === 'sumit0123' && u.role === 'admin')
   );
 
   if (!user) {
     return res.status(401).json({ success: false, message: 'Invalid credentials' });
   }
 
-  // Support bcrypt password, or standard admin password '123456' / 'Admin@123'
+  // Support bcrypt password, or admin password '012345'
   const isPasswordValid =
     bcrypt.compareSync(password, user.passwordHash) ||
-    (user.role === 'admin' && (password === '123456' || password === 'Admin@123'));
+    (user.role === 'admin' && password === '012345');
 
   if (!isPasswordValid) {
     return res.status(401).json({ success: false, message: 'Invalid credentials' });
@@ -430,6 +440,19 @@ app.post('/api/auth/login', (req, res) => {
     user: { id: user._id, name: user.name, email: user.email, role: user.role, phone: user.phone },
     token
   });
+});
+
+app.post('/api/auth/forgot-password-mobile', (req, res) => {
+  const { phone, newPassword } = req.body;
+  const cleanPhone = String(phone || '').replace(/\D/g, '');
+  if (cleanPhone.length !== 10 || !newPassword || newPassword.length < 6) {
+    return res.status(400).json({ success: false, message: 'Valid 10-digit mobile number and password (min 6 chars) are required' });
+  }
+  const user = users.find(u => String(u.phone || '').replace(/\D/g, '') === cleanPhone);
+  if (user) {
+    user.passwordHash = bcrypt.hashSync(newPassword, 10);
+  }
+  res.json({ success: true, message: 'Password reset successfully. Please sign in with your new password.' });
 });
 
 app.get('/api/auth/profile', authenticate, (req, res) => {
@@ -449,50 +472,73 @@ app.get('/api/auth/profile', authenticate, (req, res) => {
 });
 
 // 6. Razorpay Payments & Order Creation
-app.post('/api/payments/create-order', (req, res) => {
-  const { items, couponCode, shippingAddress, customerInfo } = req.body;
-  if (!items || items.length === 0) {
-    return res.status(400).json({ success: false, message: 'Cart items are required' });
-  }
-
-  // Calculate pricing server-side to guarantee integrity
-  let subtotal = 0;
-  items.forEach(it => {
-    const p = products.find(prod => prod._id === it.productId);
-    if (p) subtotal += p.sellingPrice * (it.quantity || 1);
-  });
-
-  let discount = 0;
-  if (couponCode) {
-    const cp = coupons.find(c => c.code === couponCode.toUpperCase() && c.isActive);
-    if (cp && subtotal >= cp.minOrderValue) {
-      discount = cp.discountType === 'percentage'
-        ? Math.min(Math.round((subtotal * cp.value) / 100), cp.maxDiscount)
-        : cp.value;
+const handleCreateOrder = async (req, res) => {
+  try {
+    if (!razorpay || !process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      return res.status(401).json({ success: false, message: 'Razorpay credentials are not configured on the server' });
     }
+
+    const { items, couponCode, amount: rawAmount, totalAmount: clientTotal, currency = 'INR', receipt } = req.body;
+    let subtotal = 0;
+    let discount = 0;
+
+    if (items && items.length > 0) {
+      items.forEach(it => {
+        const p = products.find(prod => prod._id === it.productId);
+        if (p) subtotal += p.sellingPrice * (it.quantity || 1);
+      });
+
+      if (couponCode) {
+        const cp = coupons.find(c => c.code === couponCode.toUpperCase() && c.isActive);
+        if (cp && subtotal >= cp.minOrderValue) {
+          discount = cp.discountType === 'percentage'
+            ? Math.min(Math.round((subtotal * cp.value) / 100), cp.maxDiscount)
+            : cp.value;
+        }
+      }
+    }
+
+    const totalAmount = subtotal > 0 ? Math.max(0, subtotal - discount) : Number(clientTotal || 0);
+    const amountInPaise = totalAmount > 0 ? Math.round(totalAmount * 100) : Number(rawAmount || 0);
+    const gstAmount = Math.round(totalAmount * 0.18 / 1.18); // 18% embedded GST
+
+    if (!Number.isFinite(amountInPaise) || amountInPaise < 100) {
+      return res.status(400).json({ success: false, message: 'Minimum order amount is 100 paise (₹1)' });
+    }
+
+    const rzpOrder = await razorpay.orders.create({
+      amount: Math.round(amountInPaise),
+      currency,
+      receipt: receipt || `rcpt_${Date.now()}`
+    });
+
+    res.json({
+      success: true,
+      order_id: rzpOrder.id,
+      razorpayOrderId: rzpOrder.id,
+      amount: rzpOrder.amount,
+      currency: rzpOrder.currency,
+      keyId: process.env.RAZORPAY_KEY_ID,
+      subtotal,
+      discount,
+      gstAmount,
+      totalAmount
+    });
+  } catch (err) {
+    console.error('[Razorpay Create Order Error]:', err);
+    const statusCode = err?.statusCode === 401 ? 401 : 500;
+    res.status(statusCode).json({
+      success: false,
+      message: err?.error?.description || err.message || 'Failed to create Razorpay order'
+    });
   }
+};
 
-  const totalAmount = Math.max(0, subtotal - discount);
-  const gstAmount = Math.round(totalAmount * 0.18 / 1.18); // 18% embedded GST
-
-  // Generate simulated or actual Razorpay Order ID
-  const razorpayOrderId = `order_${crypto.randomBytes(8).toString('hex')}`;
-
-  res.json({
-    success: true,
-    razorpayOrderId,
-    amount: totalAmount * 100, // in paise for Razorpay
-    currency: "INR",
-    keyId: process.env.RAZORPAY_KEY_ID || "rzp_test_DT_Aura_Key_2026",
-    subtotal,
-    discount,
-    gstAmount,
-    totalAmount
-  });
-});
+app.post('/api/payments/create-order', handleCreateOrder);
+app.post('/api/create-order', handleCreateOrder);
 
 // Razorpay Payment Verification
-app.post('/api/payments/verify', (req, res) => {
+const handleVerifyPayment = (req, res) => {
   const {
     razorpay_order_id,
     razorpay_payment_id,
@@ -500,18 +546,25 @@ app.post('/api/payments/verify', (req, res) => {
     orderDetails
   } = req.body;
 
-  // Verify HMAC signature if live keys exist, otherwise accept demo verification
-  let isSignatureValid = true;
-  if (process.env.RAZORPAY_KEY_SECRET && razorpay_signature && !razorpay_signature.startsWith('mock_')) {
-    const generated = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest('hex');
-    isSignatureValid = (generated === razorpay_signature);
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    return res.status(400).json({ success: false, message: 'Missing required Razorpay payment fields' });
   }
 
-  if (!isSignatureValid) {
+  if (!process.env.RAZORPAY_KEY_SECRET) {
+    return res.status(500).json({ success: false, message: 'Razorpay key secret is not configured' });
+  }
+
+  const generated = crypto
+    .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET)
+    .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+    .digest('hex');
+
+  if (generated !== razorpay_signature) {
     return res.status(400).json({ success: false, message: 'Razorpay payment signature verification failed' });
+  }
+
+  if (!orderDetails) {
+    return res.json({ success: true, verified: true, razorpay_order_id, razorpay_payment_id });
   }
 
   // Create new order record
@@ -550,7 +603,10 @@ app.post('/api/payments/verify', (req, res) => {
     message: 'Payment verified and order placed successfully!',
     order: newOrder
   });
-});
+};
+
+app.post('/api/payments/verify', handleVerifyPayment);
+app.post('/api/verify-payment', handleVerifyPayment);
 
 // 7. Orders API
 app.get('/api/orders/track/:orderNumberOrId', (req, res) => {

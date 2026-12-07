@@ -6,6 +6,12 @@ import { api } from '../services/api';
 
 export default function LoginPage() {
   const [isRegister, setIsRegister] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [generatedOtp, setGeneratedOtp] = useState('');
+  const [enteredOtp, setEnteredOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -34,7 +40,7 @@ export default function LoginPage() {
       navigate(redirectTarget || '/shop', { replace: true });
       return;
     }
-    navigate(redirectTarget || '/account', { replace: true });
+    navigate(redirectTarget || '/', { replace: true });
   };
 
   const handleChange = (e) => {
@@ -88,28 +94,43 @@ export default function LoginPage() {
     }
   };
 
-  const handleQuickDemoAdmin = async () => {
-    setLoading(true);
+  const handleSendOtp = (e) => {
+    e.preventDefault();
     setErrorMsg('');
-    try {
-      const res = await api.login('admin', '123456');
-      login(res.user, res.token);
-      navigate('/admin');
-    } catch (err) {
-      setErrorMsg(err.response?.data?.message || err.message || 'Admin login failed');
-    } finally {
-      setLoading(false);
+    setSuccessMsg('');
+    if (formData.phone.length !== 10) {
+      setErrorMsg('Please enter a valid 10-digit mobile number.');
+      return;
     }
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    setGeneratedOtp(otp);
+    setOtpSent(true);
+    setSuccessMsg(`Verification OTP sent to +91 ${formData.phone} (OTP: ${otp})`);
   };
 
-  const handleQuickDemoCustomer = async () => {
-    setLoading(true);
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
     setErrorMsg('');
+    setSuccessMsg('');
+    if (enteredOtp.trim() !== generatedOtp) {
+      setErrorMsg('Invalid OTP. Please check and try again.');
+      return;
+    }
+    if (newPassword.length < 6) {
+      setErrorMsg('New password must be at least 6 characters.');
+      return;
+    }
+    setLoading(true);
     try {
-      const res = await api.login('vikram@example.com', 'Customer@123');
-      completeCustomerAuth(res.user, res.token);
+      const res = await api.forgotPasswordByMobile(formData.phone, newPassword);
+      setSuccessMsg(res.message || 'Password reset successfully. Please sign in.');
+      setIsForgotPassword(false);
+      setOtpSent(false);
+      setEnteredOtp('');
+      setNewPassword('');
+      setGeneratedOtp('');
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || err.message || 'Customer login failed');
+      setErrorMsg(err.response?.data?.message || err.message || 'Failed to reset password');
     } finally {
       setLoading(false);
     }
@@ -137,33 +158,94 @@ export default function LoginPage() {
             {authNotice}
           </div>
         )}
-        
-        {/* Quick Demo Fill Pills */}
-        <div className="p-3.5 rounded-2xl bg-[#F8FAFF] border border-slate-200/80 text-[11px] text-[#64748B] space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="font-bold text-[#176BFF] uppercase tracking-wider">Quick Demo Login:</span>
-            <span className="text-[10px] font-mono text-[#475569]">Admin: admin / 123456</span>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleQuickDemoCustomer}
-              disabled={loading}
-              className="flex-1 py-1.5 px-2 rounded-full bg-white hover:bg-[#F0F6FF] border border-slate-200 text-[#101B35] font-semibold transition-colors shadow-xs"
-            >
-              Demo Customer
-            </button>
-            <button
-              type="button"
-              onClick={handleQuickDemoAdmin}
-              disabled={loading}
-              className="flex-1 py-1.5 px-2 rounded-full bg-white hover:bg-[#F0F6FF] border border-slate-200 text-[#176BFF] font-semibold transition-colors shadow-xs"
-            >
-              Demo Admin
-            </button>
-          </div>
-        </div>
 
+        {successMsg && (
+          <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 text-center">
+            {successMsg}
+          </div>
+        )}
+
+        {isForgotPassword ? (
+          <form onSubmit={otpSent ? handleResetPassword : handleSendOtp} className="space-y-4">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[#64748B]">Registered Mobile Number (10 Digits)</label>
+              <div className="relative">
+                <Phone className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  disabled={otpSent}
+                  maxLength={10}
+                  inputMode="numeric"
+                  placeholder="9820012345"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  onPaste={handlePhonePaste}
+                  className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs pl-10 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                />
+              </div>
+            </div>
+
+            {otpSent && (
+              <>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#64748B]">Enter 6-Digit OTP</label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    inputMode="numeric"
+                    placeholder="Enter 6-digit OTP"
+                    value={enteredOtp}
+                    onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#64748B]">New Password</label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      placeholder="••••••••"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs pl-10 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            {errorMsg && (
+              <p className="text-xs text-red-600 bg-red-500/10 p-3 rounded-2xl border border-red-500/20 font-medium">
+                {errorMsg}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-primary-blue w-full py-3.5 rounded-full font-bold text-xs uppercase tracking-wider shadow-[0_8px_24px_rgba(23,107,255,0.25)] flex items-center justify-center gap-2"
+            >
+              <span>{loading ? 'Processing...' : otpSent ? 'Verify & Reset Password' : 'Send Verification OTP'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => { setIsForgotPassword(false); setOtpSent(false); setErrorMsg(''); setSuccessMsg(''); }}
+                className="text-xs font-bold text-[#176BFF] hover:underline"
+              >
+                Back to Sign In
+              </button>
+            </div>
+          </form>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           
           {isRegister && (
@@ -196,7 +278,7 @@ export default function LoginPage() {
                 name="email"
                 required
                 autoComplete="username"
-                placeholder="Email address or Admin ID (Admin)"
+                placeholder="Email address or Admin ID"
                 value={formData.email}
                 onChange={handleChange}
                 className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs pl-10 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"
@@ -228,7 +310,18 @@ export default function LoginPage() {
           )}
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-[#64748B]">Password</label>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-[#64748B]">Password</label>
+              {!isRegister && (
+                <button
+                  type="button"
+                  onClick={() => { setIsForgotPassword(true); setErrorMsg(''); setSuccessMsg(''); }}
+                  className="text-[11px] font-bold text-[#176BFF] hover:underline"
+                >
+                  Forgot Password?
+                </button>
+              )}
+            </div>
             <div className="relative">
               <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -259,6 +352,7 @@ export default function LoginPage() {
           </button>
 
         </form>
+        )}
 
         <div className="text-center pt-2 border-t border-slate-100">
           <button

@@ -7,6 +7,7 @@ import {
   getDocs,
   addDoc,
   updateDoc,
+  deleteDoc,
   query,
   where,
   orderBy,
@@ -89,11 +90,68 @@ export const firebaseDb = {
   async getProducts() {
     try {
       const snapshot = await getDocs(collection(db, 'products'));
-      if (snapshot.empty) return null;
+      if (snapshot.empty) return [];
       return snapshot.docs.map(d => ({ _id: d.id, ...d.data() }));
     } catch (err) {
-      console.warn('[Firebase Firestore] Using local fallback catalog:', err.message);
+      console.warn('[Firebase Firestore] Error fetching products:', err.message);
       return null;
+    }
+  },
+
+  /**
+   * Create or save a product in Cloud Firestore
+   */
+  async createProduct(productData) {
+    try {
+      const id = productData._id || `prod_${Date.now()}`;
+      const cleanData = JSON.parse(JSON.stringify({ ...productData, _id: id }));
+      // Guard against Firestore 1 MiB document size limit on base64 images
+      if (cleanData.image && cleanData.image.length > 700000) {
+        cleanData.image = '/images/hero-slide-tv-flagship-panoramic.webp';
+      }
+      if (cleanData.images?.primary && cleanData.images.primary.length > 700000) {
+        cleanData.images.primary = '/images/hero-slide-tv-flagship-panoramic.webp';
+      }
+      await setDoc(doc(db, 'products', id), {
+        ...cleanData,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      return { success: true, product: { ...cleanData, _id: id } };
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error creating product:', err.message);
+      return { success: false, error: err.message };
+    }
+  },
+
+  /**
+   * Update a product (or seed product override) in Cloud Firestore
+   */
+  async updateProduct(id, updates) {
+    try {
+      const cleanUpdates = JSON.parse(JSON.stringify(updates));
+      await setDoc(
+        doc(db, 'products', id),
+        { ...cleanUpdates, _id: id, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+      return { success: true };
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error updating product:', err.message);
+      return { success: false, error: err.message };
+    }
+  },
+
+  /**
+   * Delete a product from Cloud Firestore
+   */
+  async deleteProduct(id) {
+    try {
+      await deleteDoc(doc(db, 'products', id));
+      return { success: true };
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error deleting product:', err.message);
+      return { success: false, error: err.message };
     }
   },
 

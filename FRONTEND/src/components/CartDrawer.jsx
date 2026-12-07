@@ -135,10 +135,10 @@ export default function CartDrawer() {
                       </h4>
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-sm font-black text-[#101B35]">
-                          ₹{item.sellingPrice.toLocaleString('en-IN')}
+                          ₹{(Number(item.sellingPrice) || 0).toLocaleString('en-IN')}
                         </span>
                         <span className="text-xs text-[#64748B] line-through">
-                          ₹{item.mrp.toLocaleString('en-IN')}
+                          ₹{(Number(item.mrp) || 0).toLocaleString('en-IN')}
                         </span>
                       </div>
                     </div>

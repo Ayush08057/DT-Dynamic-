@@ -131,3 +131,119 @@ export function ShippingRefundPage() {
     </div>
   );
 }
+
+export function TermsPage() {
+  const sections = [
+    {
+      num: '01',
+      title: 'PHYSICAL DAMAGE',
+      body: "Physical damage, including a broken or cracked screen, impact damage, or damage to the cabinet/body, is not covered under the company's warranty."
+    },
+    {
+      num: '02',
+      title: 'BURN / ELECTRICAL DAMAGE',
+      body: "Damage caused by burning, overheating, electrical mishandling or an external electrical event is not covered under the company's warranty, where confirmed by technical inspection."
+    },
+    {
+      num: '03',
+      title: 'VOLTAGE FLUCTUATION & POWER SURGES',
+      body: "Damage caused by voltage fluctuations, power surges or an improper electrical supply is excluded from the company's warranty where the cause is established through technical inspection."
+    },
+    {
+      num: '04',
+      title: 'WATER & MOISTURE DAMAGE',
+      body: "Damage caused by water, liquid spills, moisture or exposure to damp conditions is not covered under the company's warranty where confirmed by technical inspection."
+    },
+    {
+      num: '05',
+      title: 'INSTALLATION & HOME SERVICE',
+      body: "Home installation will be arranged within 72 working hours of the installation request. Home service will be provided within the company's serviceable areas. Appointment timing will be coordinated with the customer."
+    },
+    {
+      num: '06',
+      title: 'SERVICE TIMELINE',
+      body: 'We aim to resolve minor technical issues within 7 working days. Major technical issues may require up to 15 working days. The customer will be informed if an unforeseen delay affects the expected timeline.'
+    },
+    {
+      num: '07',
+      title: 'REPAIR & REPLACEMENT',
+      body: 'If the LED TV cannot reasonably be repaired, we will first try to provide the same model. If that model is unavailable, an equivalent latest available model may be provided. Older versions may not be supplied because product designs, cabinets and software are periodically updated.'
+    },
+    {
+      num: '08',
+      title: 'COMPREHENSIVE WARRANTY',
+      body: 'The product carries a 2-year comprehensive warranty covering the Panel, Main Board, Sound System and Software, subject to the terms and exclusions stated in this policy.'
+    },
+    {
+      num: '09',
+      title: 'WARRANTY VALIDITY & PROOF OF PURCHASE',
+      body: 'The 2-year warranty period starts from the date of purchase. A valid purchase invoice/bill showing the purchase date and product details must be provided for warranty verification.'
+    },
+    {
+      num: '10',
+      title: 'WARRANTY SEAL & UNAUTHORISED REPAIR',
+      body: 'The company warranty seal should remain intact. Customers should not open the LED TV or arrange repairs through unauthorised technicians. Unauthorised opening, tampering or repair may affect warranty coverage for faults caused by or connected with that work.'
+    },
+    {
+      num: '11',
+      title: 'REMOTE CONTROL',
+      body: "The remote control is not included in the company's 2-year warranty coverage."
+    },
+    {
+      num: '12',
+      title: 'NEW-PRODUCT REPLACEMENT POLICY',
+      body: "If a newly purchased LED TV develops a technical fault within 15 days from the date of purchase, the customer may request an assessment by the company's authorised service team. After technical inspection and verification, the company will determine the appropriate service solution, which may include repair or replacement with a new unit. Replacement is not automatic solely on the basis of a reported fault."
+    },
+    {
+      num: '13',
+      title: 'WARRANTY CLAIMS & COOPERATION',
+      body: 'Please keep the purchase invoice and product serial number available when requesting service. Customers are requested to provide reasonable access to the product and cooperate with the authorised service team during inspection and service.'
+    }
+  ];
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-10">
+      <div className="space-y-3">
+        <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest">
+          Terms & Conditions
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-black text-[#101B35]">
+          DT DYNAMIC AURA SERIES WARRANTY & SERVICE POLICY
+        </h1>
+        <p className="text-sm text-[#475569] leading-relaxed">
+          This document explains the company&apos;s warranty coverage, exclusions, and service process for DT Dynamic Aura Series products.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4">
+        {sections.map((item) => (
+          <div key={item.num} className="bg-white/85 p-6 rounded-2xl border border-white shadow-sm space-y-2">
+            <div className="flex items-center gap-2.5">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#176BFF]/10 text-[#176BFF] text-xs font-black">
+                {item.num}
+              </span>
+              <h2 className="text-sm sm:text-base font-bold text-[#101B35] uppercase tracking-wide">
+                {item.title}
+              </h2>
+            </div>
+            <p className="text-sm text-[#475569] leading-relaxed">
+              {item.body}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white/90 p-6 sm:p-8 rounded-3xl border border-white shadow-sm space-y-3">
+        <h2 className="text-base font-black text-[#101B35] uppercase tracking-wide">
+          OUR COMMITMENT
+        </h2>
+        <p className="text-sm text-[#475569] leading-relaxed">
+          Our aim is to provide reliable products, timely home service and the best possible customer support. We sincerely appreciate your cooperation and continued trust in our brand. Thank you for choosing DT DYNAMIC AURA SERIES.
+        </p>
+        <p className="text-xs text-[#64748B]">
+          For assistance, please contact your authorised dealer or the service contact provided with your purchase (+91 93709 67358).
+        </p>
+      </div>
+    </div>
+  );
+}

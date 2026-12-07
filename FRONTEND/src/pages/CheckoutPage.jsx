@@ -71,15 +71,22 @@ export default function CheckoutPage() {
 
       const orderData = await api.createPaymentOrder(orderPayload);
 
+      const resolvedOrderId = orderData?.order_id || orderData?.razorpayOrderId;
+      if (!resolvedOrderId || resolvedOrderId.startsWith('order_mock_')) {
+        setErrorMsg('Payment server is not reachable. Please ensure the backend server is running on port 5005 and try again.');
+        setLoading(false);
+        return;
+      }
+
       // 2. Prepare Razorpay options
       const options = {
-        key: orderData.keyId || "rzp_test_DT_Aura_Key_2026",
+        key: orderData.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
         amount: orderData.amount,
-        currency: "INR",
+        currency: orderData.currency || "INR",
         name: "DT Dynamic Televisions",
         description: `Aura Series Order – ${cart[0].modelNumber}`,
         image: "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=200&q=80",
-        order_id: orderData.razorpayOrderId,
+        order_id: orderData.order_id || orderData.razorpayOrderId,
         handler: async function (response) {
           try {
             const verifyRes = await api.verifyPayment({
@@ -126,31 +133,31 @@ export default function CheckoutPage() {
         },
         theme: {
           color: "#176BFF"
+        },
+        modal: {
+          ondismiss: function () {
+            setErrorMsg("Payment cancelled. You can retry whenever you're ready.");
+            setLoading(false);
+          }
         }
       };
 
-      // 3. Open Razorpay or fallback simulator
+      // 3. Open Razorpay Checkout Modal
       if (window.Razorpay) {
         try {
           const rzp = new window.Razorpay(options);
           rzp.on('payment.failed', function (resp) {
-            setErrorMsg(resp.error.description || "Payment failed or was cancelled.");
+            setErrorMsg(resp?.error?.description || "Payment failed. Please try again.");
             setLoading(false);
           });
           rzp.open();
         } catch (e) {
-          await options.handler({
-            razorpay_order_id: orderData.razorpayOrderId,
-            razorpay_payment_id: `pay_mock_${Date.now()}`,
-            razorpay_signature: 'mock_sig'
-          });
+          setErrorMsg("Unable to open Razorpay checkout. Please try again.");
+          setLoading(false);
         }
       } else {
-        await options.handler({
-          razorpay_order_id: orderData.razorpayOrderId,
-          razorpay_payment_id: `pay_mock_${Date.now()}`,
-          razorpay_signature: 'mock_sig'
-        });
+        setErrorMsg("Razorpay Checkout SDK failed to load. Please refresh the page and try again.");
+        setLoading(false);
       }
 
     } catch (err) {
@@ -187,7 +194,7 @@ export default function CheckoutPage() {
           {/* Customer Contact */}
           <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-4">
             <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider flex items-center gap-2">
-              <span>1. Customer Information</span>
+              <span>1. Your Details</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
@@ -239,7 +246,7 @@ export default function CheckoutPage() {
           {/* Shipping Address */}
           <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-4">
             <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider flex items-center gap-2">
-              <span>2. Delivery Address (Complimentary White-Glove Shipping)</span>
+              <span>2. Delivery Address (Free Delivery)</span>
             </h3>
             <div className="space-y-4">
               <div className="space-y-1">
@@ -296,7 +303,7 @@ export default function CheckoutPage() {
           {/* Payment Method Badge */}
           <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-3">
             <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider">
-              3. Payment Method: Razorpay Secure Gateway
+              3. Payment Method (UPI, Cards & Net Banking)
             </h3>
             <p className="text-xs text-[#64748B]">
               Complete your payment securely via UPI (Google Pay, PhonePe, Paytm), Credit/Debit Card, or Net Banking.
@@ -316,7 +323,7 @@ export default function CheckoutPage() {
         <div className="lg:col-span-5 space-y-6">
           <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_10px_28px_rgba(23,107,255,0.06)] space-y-4 sticky top-28">
             <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider">
-              Order Review
+              Order Summary
             </h3>
 
             {/* Cart Items Preview */}
@@ -373,7 +380,7 @@ export default function CheckoutPage() {
               className="btn-primary-blue w-full py-4 rounded-full font-bold text-xs uppercase tracking-wider shadow-[0_8px_24px_rgba(23,107,255,0.25)] flex items-center justify-center gap-2"
             >
               <CreditCard className="w-4 h-4" />
-              <span>{loading ? 'Securing Transaction...' : `Pay ₹${totals.total.toLocaleString('en-IN')} with Razorpay`}</span>
+              <span>{loading ? 'Opening Payment...' : `Proceed to Pay ₹${totals.total.toLocaleString('en-IN')}`}</span>
             </button>
 
             <div className="flex items-center justify-center gap-2 text-[10px] text-[#64748B] pt-1">

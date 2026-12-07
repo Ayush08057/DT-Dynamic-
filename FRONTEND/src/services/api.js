@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { seedProducts, seedCategories } from '../../../BACKEND/data/seedProducts.js';
+import { firebaseDb } from './firebaseDb.js';
 
 const API_BASE = '/api';
 
@@ -37,6 +38,14 @@ const getCustomProducts = () => {
   }
 };
 
+const getDeletedProductIds = () => {
+  try {
+    return JSON.parse(localStorage.getItem('dt_admin_deleted_products') || '[]');
+  } catch {
+    return [];
+  }
+};
+
 const getProductOverrides = () => {
   try {
     return JSON.parse(localStorage.getItem('dt_admin_product_overrides') || '{}');
@@ -55,11 +64,31 @@ export const api = {
   async getProducts(params = {}) {
     try {
       const res = await client.get('/products', { params });
+      const backendProducts = res.data?.products || [];
+      const firestoreProducts = ((await firebaseDb.getProducts()) || []).filter(
+        p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
+      );
+      if (firestoreProducts.length > 0 && !params.category && !params.search && !params.type) {
+        const mergedMap = new Map();
+        [...firestoreProducts, ...backendProducts].forEach(p => {
+          if (p && p._id && !mergedMap.has(p._id)) mergedMap.set(p._id, p);
+        });
+        return { ...res.data, products: Array.from(mergedMap.values()) };
+      }
       return res.data;
     } catch (e) {
-      // Local fallback with Admin custom products & overrides applied
-      const allProducts = [...getCustomProducts(), ...initializedSeedProducts];
-      let filtered = allProducts.map(applyProductOverride);
+      // Local + Firestore fallback with Admin custom products, deletions & overrides applied
+      const deletedIds = getDeletedProductIds();
+      const firestoreProducts = ((await firebaseDb.getProducts()) || []).filter(
+        p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
+      );
+      const mergedMap = new Map();
+      [...firestoreProducts, ...getCustomProducts(), ...initializedSeedProducts].forEach(p => {
+        if (p && p._id && !deletedIds.includes(p._id) && !mergedMap.has(p._id)) {
+          mergedMap.set(p._id, p);
+        }
+      });
+      let filtered = Array.from(mergedMap.values()).map(applyProductOverride);
       if (params.category && params.category !== 'all') {
         const cat = params.category.toLowerCase();
         if (cat === 'tv' || cat === 'television' || cat === 'televisions' || cat === 'led tv') {
@@ -112,9 +141,13 @@ export const api = {
       const res = await client.get(`/products/${slugOrId}`);
       return res.data;
     } catch (e) {
-      const rawP = initializedSeedProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || initializedSeedProducts[0];
+      const firestoreProducts = ((await firebaseDb.getProducts()) || []).filter(
+        p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
+      );
+      const allProducts = [...firestoreProducts, ...getCustomProducts(), ...initializedSeedProducts];
+      const rawP = allProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || initializedSeedProducts[0];
       const p = applyProductOverride(rawP);
-      const related = initializedSeedProducts.filter(item => item._id !== p._id).slice(0, 4).map(applyProductOverride);
+      const related = allProducts.filter(item => item._id !== p._id).slice(0, 4).map(applyProductOverride);
       return { success: true, product: p, related };
     }
   },
@@ -226,13 +259,8 @@ export const api = {
       const res = await client.post('/payments/create-order', payload);
       return res.data;
     } catch (e) {
-      return {
-        success: true,
-        razorpayOrderId: `order_mock_${Date.now()}`,
-        amount: payload.totalAmount * 100,
-        currency: "INR",
-        keyId: "rzp_test_DT_Aura_Key_2026"
-      };
+      const msg = e?.response?.data?.message || e?.message || 'Failed to create payment order';
+      throw new Error(msg);
     }
   },
 
@@ -315,7 +343,7 @@ export const api = {
       }
       const norm = (email || '').trim().toLowerCase();
       const pass = (password || '').trim();
-      if ((norm === 'admin' || norm === 'admin@dtelectronics.in') && (pass === '123456' || pass === 'Admin@123')) {
+      if ((norm === 'sumit0123' || norm === 'admin@dtelectronics.in') && pass === '012345') {
         return {
           success: true,
           user: { id: 'usr_admin_001', name: 'DT Admin', email: 'admin@dtelectronics.in', role: 'admin', phone: '+91 9876543210' },
@@ -339,6 +367,22 @@ export const api = {
         };
       }
       throw new Error('Account not found or invalid credentials. Please register before signing in.');
+    }
+  },
+
+  async forgotPasswordByMobile(phone, newPassword) {
+    try {
+      const res = await client.post('/auth/forgot-password-mobile', { phone, newPassword });
+      return res.data;
+    } catch (e) {
+      const offlineUsers = JSON.parse(localStorage.getItem('dt_offline_users') || '[]');
+      const cleanPhone = String(phone || '').replace(/\D/g, '');
+      const idx = offlineUsers.findIndex(u => String(u.phone || '').replace(/\D/g, '') === cleanPhone);
+      if (idx !== -1) {
+        offlineUsers[idx].password = newPassword;
+        localStorage.setItem('dt_offline_users', JSON.stringify(offlineUsers));
+      }
+      return { success: true, message: 'Password reset successfully. Please sign in with your new password.' };
     }
   },
 
@@ -379,9 +423,30 @@ export const api = {
         rating: 5.0,
         reviewCount: 1
       };
+      // Persist permanently to Cloud Firestore
+      await firebaseDb.createProduct(newProduct);
+
       const customProducts = getCustomProducts();
       customProducts.unshift(newProduct);
-      localStorage.setItem('dt_admin_custom_products', JSON.stringify(customProducts));
+      try {
+        localStorage.setItem('dt_admin_custom_products', JSON.stringify(customProducts));
+      } catch (storageErr) {
+        console.warn('[Storage Quota] Compressing oversized image for localStorage persistence:', storageErr.message);
+        const compactProduct = {
+          ...newProduct,
+          image: newProduct.image?.startsWith('data:') ? '/images/hero-slide-tv-flagship-panoramic.webp' : newProduct.image,
+          images: {
+            ...(newProduct.images || {}),
+            primary: newProduct.images?.primary?.startsWith('data:') ? '/images/hero-slide-tv-flagship-panoramic.webp' : newProduct.images?.primary
+          }
+        };
+        customProducts[0] = compactProduct;
+        try {
+          localStorage.setItem('dt_admin_custom_products', JSON.stringify(customProducts));
+        } catch {
+          initializedSeedProducts.unshift(newProduct);
+        }
+      }
       return { success: true, product: newProduct };
     }
   },
@@ -405,6 +470,7 @@ export const api = {
       const res = await client.put(`/admin/products/${id}`, productData);
       return res.data;
     } catch (e) {
+      await firebaseDb.updateProduct(id, productData);
       const overrides = getProductOverrides();
       overrides[id] = { ...(overrides[id] || {}), ...productData };
       localStorage.setItem('dt_admin_product_overrides', JSON.stringify(overrides));
@@ -418,13 +484,27 @@ export const api = {
   },
 
   async deleteProduct(id) {
+    // Always remove from Firestore & local caches so it never reappears on merge
+    await firebaseDb.deleteProduct(id);
+    const customProducts = getCustomProducts().filter(p => p._id !== id);
+    try {
+      localStorage.setItem('dt_admin_custom_products', JSON.stringify(customProducts));
+    } catch {}
+    const deletedIds = getDeletedProductIds();
+    if (!deletedIds.includes(id)) {
+      deletedIds.push(id);
+      try {
+        localStorage.setItem('dt_admin_deleted_products', JSON.stringify(deletedIds));
+      } catch {}
+    }
+
     try {
       const res = await client.delete(`/admin/products/${id}`);
       return res.data;
     } catch (e) {
-      const idx = seedProducts.findIndex(p => p._id === id);
+      const idx = initializedSeedProducts.findIndex(p => p._id === id);
       if (idx !== -1) {
-        seedProducts.splice(idx, 1);
+        initializedSeedProducts.splice(idx, 1);
       }
       return { success: true, message: 'Product deleted' };
     }

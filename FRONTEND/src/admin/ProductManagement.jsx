@@ -345,10 +345,14 @@ export default function ProductManagement() {
       }
     };
 
-    await api.createProduct(newProduct);
-    setShowAddModal(false);
-    await loadProducts();
-    alert(`Success: Added "${newProduct.name}" to Aura Catalog!`);
+    try {
+      await api.createProduct(newProduct);
+      setShowAddModal(false);
+      await loadProducts();
+      alert(`Success: Added "${newProduct.name}" to Aura Catalog!`);
+    } catch (err) {
+      alert(err?.response?.data?.message || err?.message || 'Failed to save product. Please try again.');
+    }
   };
 
   const handleSaveEdit = async (e) => {
