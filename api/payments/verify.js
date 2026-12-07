@@ -1,6 +1,14 @@
 import crypto from 'crypto';
 
 export default async function handler(req, res) {
+  const origin = req.headers.origin;
+  const allowedOrigin = origin === 'https://dtdynamic.in' || origin === 'https://www.dtdynamic.in' ? origin : 'https://dtdynamic.in';
+  res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') {
+    return res.status(204).end();
+  }
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
   }
