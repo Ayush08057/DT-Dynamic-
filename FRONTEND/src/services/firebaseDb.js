@@ -156,6 +156,24 @@ export const firebaseDb = {
   },
 
   /**
+   * Save registered customer details to Cloud Firestore
+   */
+  async saveCustomer(customerData) {
+    try {
+      const id = customerData.id || `cust_${Date.now()}`;
+      const cleanData = JSON.parse(JSON.stringify({ ...customerData, id }));
+      await setDoc(doc(db, 'customers', id), {
+        ...cleanData,
+        createdAt: serverTimestamp()
+      }, { merge: true });
+      return { success: true, id };
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error saving customer:', err.message);
+      return { success: false, error: err.message };
+    }
+  },
+
+  /**
    * Save customer inquiries or support requests
    */
   async saveInquiry(inquiryData) {

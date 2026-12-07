@@ -389,6 +389,9 @@ export const api = {
   async register(name, email, password, phone) {
     try {
       const res = await client.post('/auth/register', { name, email, password, phone });
+      if (res.data?.user) {
+        await firebaseDb.saveCustomer({ id: res.data.user.id, name, email, phone, role: 'customer' });
+      }
       return res.data;
     } catch (e) {
       if (e.response && [400, 401, 403, 409].includes(e.response.status)) {
@@ -402,6 +405,7 @@ export const api = {
       const newUser = { id: `usr_${Date.now()}`, name, email: norm, password, phone: phone || '' };
       offlineUsers.push(newUser);
       localStorage.setItem('dt_registered_users', JSON.stringify(offlineUsers));
+      await firebaseDb.saveCustomer({ id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, role: 'customer' });
       return {
         success: true,
         user: { id: newUser.id, name: newUser.name, email: newUser.email, role: 'customer', phone: newUser.phone },
