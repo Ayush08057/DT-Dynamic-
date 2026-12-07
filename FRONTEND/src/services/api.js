@@ -182,7 +182,10 @@ export const api = {
   async getCategories() {
     try {
       const res = await client.get('/categories');
-      return res.data;
+      if (Array.isArray(res.data?.categories) && res.data.categories.length > 0) {
+        return res.data;
+      }
+      return { success: true, categories: seedCategories };
     } catch (e) {
       return { success: true, categories: seedCategories };
     }
