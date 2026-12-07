@@ -101,8 +101,8 @@ export default function App() {
           <Navbar />
         )}
 
-        {/* Back Navigation Option (Shown on all non-landing storefront pages) */}
-        {!isHomePage && !isAdminRoute && (
+        {/* Back Navigation Option (Shown on all non-landing storefront pages except /shop where it is inline) */}
+        {!isHomePage && !isAdminRoute && !location.pathname.startsWith('/shop') && (
           <div className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 xl:px-8 pt-4 sm:pt-5">
             <button
               type="button"

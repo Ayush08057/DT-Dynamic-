@@ -842,13 +842,25 @@ export default function ShopPage() {
   );
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-3">
       
-      {/* Dynamic Sliding Offers Ticker */}
-      <OffersTicker />
+      {/* Inline Back Button + Dynamic Sliding Offers Ticker */}
+      <div className="flex items-center gap-2.5">
+        <button
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/95 hover:bg-white border border-slate-200/90 shadow-xs text-xs font-bold text-[#101B35] hover:text-[#176BFF] transition-all group shrink-0"
+          aria-label="Go back"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back</span>
+        </button>
+        <div className="flex-1 min-w-0">
+          <OffersTicker />
+        </div>
+      </div>
       
-      {/* 1. Category Switcher Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      {/* 1. Unified Category Switcher Pill Bar */}
+      <div className="flex items-center gap-1.5 overflow-x-auto p-1.5 rounded-full bg-white/95 backdrop-blur-xl border border-white shadow-[0_8px_24px_rgba(16,27,53,0.06)] scrollbar-none">
         {categoryTabs.map(tab => {
           const Icon = tab.icon;
           const isActive = selectedCategory.toLowerCase() === tab.key.toLowerCase();
@@ -856,16 +868,16 @@ export default function ShopPage() {
             <button
               key={tab.key}
               onClick={() => handleCategorySelect(tab.key)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
                 isActive
-                  ? 'btn-primary-blue shadow-md'
-                  : 'bg-white/80 text-[#101B35] border border-white/95 hover:border-[#176BFF]/40 shadow-xs'
+                  ? 'bg-[#176BFF] text-white shadow-[0_6px_16px_rgba(23,107,255,0.28)]'
+                  : 'text-[#101B35] hover:bg-[#F0F6FF] hover:text-[#176BFF]'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#176BFF]'}`} />
               <span>{tab.label}</span>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full ${
-                isActive ? 'bg-white text-[#176BFF] font-black' : 'bg-[#F0F6FF] text-[#64748B]'
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                isActive ? 'bg-white text-[#176BFF]' : 'bg-[#F0F6FF] text-[#64748B]'
               }`}>
                 {tab.count}
               </span>

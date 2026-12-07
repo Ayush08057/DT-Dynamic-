@@ -2,7 +2,7 @@ import axios from 'axios';
 import { seedProducts, seedCategories } from '../../../BACKEND/data/seedProducts.js';
 import { firebaseDb } from './firebaseDb.js';
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 const client = axios.create({
   baseURL: API_BASE,
