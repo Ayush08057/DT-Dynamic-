@@ -12,6 +12,7 @@ import {
   where,
   orderBy,
   limit,
+  onSnapshot,
   serverTimestamp
 } from 'firebase/firestore';
 
@@ -81,6 +82,77 @@ export const firebaseDb = {
     } catch (err) {
       console.warn(`[Firebase Firestore] Error syncing product ${product.modelNumber}:`, err.message);
       return { success: false, error: err.message };
+    }
+  },
+
+  /**
+   * Fetch all orders from Cloud Firestore
+   */
+  async getOrders() {
+    try {
+      const snapshot = await getDocs(collection(db, 'orders'));
+      if (snapshot.empty) return [];
+      const list = snapshot.docs.map(d => {
+        const data = d.data();
+        return {
+          _id: d.id,
+          ...data,
+          payment: data.payment || { status: data.paymentId ? 'completed' : 'pending', razorpayPaymentId: data.paymentId },
+          orderStatus: data.orderStatus || data.status || 'Order Placed'
+        };
+      });
+      return list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error fetching orders:', err.message);
+      return [];
+    }
+  },
+
+  /**
+   * Real-time listener for Cloud Firestore orders
+   */
+  subscribeToOrders(callback) {
+    try {
+      return onSnapshot(collection(db, 'orders'), (snapshot) => {
+        const list = snapshot.docs.map(d => {
+          const data = d.data();
+          return {
+            _id: d.id,
+            ...data,
+            payment: data.payment || { status: data.paymentId ? 'completed' : 'pending', razorpayPaymentId: data.paymentId },
+            orderStatus: data.orderStatus || data.status || 'Order Placed'
+          };
+        }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        callback(list);
+      }, () => {});
+    } catch {
+      return () => {};
+    }
+  },
+
+  /**
+   * Update order status in Cloud Firestore
+   */
+  async updateOrderStatus(orderId, orderStatus) {
+    try {
+      await setDoc(doc(db, 'orders', orderId), { orderStatus, updatedAt: serverTimestamp() }, { merge: true });
+      return { success: true };
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error updating order status:', err.message);
+      return { success: false, error: err.message };
+    }
+  },
+
+  /**
+   * Real-time listener for Cloud Firestore products
+   */
+  subscribeToProducts(callback) {
+    try {
+      return onSnapshot(collection(db, 'products'), () => {
+        callback();
+      }, () => {});
+    } catch {
+      return () => {};
     }
   },
 
@@ -170,6 +242,27 @@ export const firebaseDb = {
     } catch (err) {
       console.warn('[Firebase Firestore] Error saving customer:', err.message);
       return { success: false, error: err.message };
+    }
+  },
+
+  /**
+   * Find a registered customer by email or 10-digit phone in Cloud Firestore
+   */
+  async getCustomerByEmail(emailOrPhone) {
+    try {
+      const raw = (emailOrPhone || '').trim();
+      const norm = raw.toLowerCase();
+      if (!norm) return null;
+      const digits = raw.replace(/\D/g, '');
+      const q = digits.length === 10
+        ? query(collection(db, 'customers'), where('phone', '==', digits), limit(1))
+        : query(collection(db, 'customers'), where('email', '==', norm), limit(1));
+      const snapshot = await getDocs(q);
+      if (snapshot.empty) return null;
+      return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error looking up customer:', err.message);
+      return null;
     }
   },
 

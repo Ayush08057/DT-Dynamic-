@@ -246,7 +246,7 @@ export default function LoginPage() {
             </div>
           </form>
         ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           
           {isRegister && (
             <div className="space-y-1">
@@ -277,8 +277,8 @@ export default function LoginPage() {
                 type="text"
                 name="email"
                 required
-                autoComplete="username"
-                placeholder="Email address or Admin ID"
+                autoComplete="off"
+                placeholder="Email, Mobile No., or Admin ID"
                 value={formData.email}
                 onChange={handleChange}
                 className="w-full bg-[#F8FAFF] border border-slate-200 text-[#101B35] text-xs pl-10 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#176BFF]"

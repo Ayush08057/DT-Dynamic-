@@ -723,9 +723,19 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.slice(0, 6).map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
+          {[...products]
+            .sort((a, b) => {
+              const dummyA = Number(a.sellingPrice) <= 1 ? 1 : 0;
+              const dummyB = Number(b.sellingPrice) <= 1 ? 1 : 0;
+              if (dummyA !== dummyB) return dummyA - dummyB;
+              const availA = a.inStock !== false && (a.stockCount === undefined || a.stockCount > 0);
+              const availB = b.inStock !== false && (b.stockCount === undefined || b.stockCount > 0);
+              return Number(availB) - Number(availA);
+            })
+            .slice(0, 6)
+            .map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
         </div>
       </section>
 

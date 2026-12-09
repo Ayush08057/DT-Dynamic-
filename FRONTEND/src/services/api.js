@@ -6,10 +6,39 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 const client = axios.create({
   baseURL: API_BASE,
+  timeout: 3500,
   headers: {
     'Content-Type': 'application/json'
   }
 });
+
+let cachedFirestoreProducts = null;
+let cachedFirestoreAt = 0;
+const getCachedFirestoreProducts = async () => {
+  if (cachedFirestoreProducts && Date.now() - cachedFirestoreAt < 60000) {
+    return cachedFirestoreProducts;
+  }
+  const fresh = ((await firebaseDb.getProducts()) || []).filter(
+    p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
+  );
+  cachedFirestoreProducts = fresh;
+  cachedFirestoreAt = Date.now();
+  return fresh;
+};
+const invalidateFirestoreCache = () => {
+  cachedFirestoreProducts = null;
+  cachedFirestoreAt = 0;
+};
+
+const hashPassword = async (plain) => {
+  try {
+    const data = new TextEncoder().encode(String(plain || ''));
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return String(plain || '');
+  }
+};
 
 // Interceptor for auth token
 client.interceptors.request.use((config) => {
@@ -23,12 +52,22 @@ client.interceptors.request.use((config) => {
 const isTVProduct = (p) =>
   p.screenSize !== undefined || /tv|television|qled|webos|google/i.test(p.category || '');
 
-// Initialize default stock state once (non-TVs start Out of Stock; Admin updates persist dynamically)
-const initializedSeedProducts = seedProducts.map(p =>
-  isTVProduct(p)
-    ? { ...p, inStock: p.inStock !== false }
-    : { ...p, inStock: false, stockCount: 0 }
-);
+const LIVE_TV_PRICES = {
+  'DT 32512': 13800,
+  'DT 43512': 22275,
+  'DT 43GTVQFHD': 27750,
+  'DT 43WB4K': 30700,
+  'DT 55QGT4K': 44500
+};
+
+// Initialize default stock state once (only the 5 specified TV models are In Stock; all others start Out of Stock)
+const initializedSeedProducts = seedProducts.map(p => {
+  const model = (p.modelNumber || '').trim().toUpperCase();
+  if (LIVE_TV_PRICES[model] !== undefined) {
+    return { ...p, sellingPrice: LIVE_TV_PRICES[model], inStock: true, stockCount: p.stockCount > 0 ? p.stockCount : 10 };
+  }
+  return { ...p, inStock: false, stockCount: 0 };
+});
 
 const getCustomProducts = () => {
   try {
@@ -65,9 +104,7 @@ export const api = {
     try {
       const res = await client.get('/products', { params });
       const backendProducts = res.data?.products || [];
-      const firestoreProducts = ((await firebaseDb.getProducts()) || []).filter(
-        p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
-      );
+      const firestoreProducts = await getCachedFirestoreProducts();
       if (firestoreProducts.length > 0 && !params.category && !params.search && !params.type) {
         const mergedMap = new Map();
         [...firestoreProducts, ...backendProducts].forEach(p => {
@@ -79,9 +116,7 @@ export const api = {
     } catch (e) {
       // Local + Firestore fallback with Admin custom products, deletions & overrides applied
       const deletedIds = getDeletedProductIds();
-      const firestoreProducts = ((await firebaseDb.getProducts()) || []).filter(
-        p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
-      );
+      const firestoreProducts = await getCachedFirestoreProducts();
       const mergedMap = new Map();
       [...firestoreProducts, ...getCustomProducts(), ...initializedSeedProducts].forEach(p => {
         if (p && p._id && !deletedIds.includes(p._id) && !mergedMap.has(p._id)) {
@@ -139,17 +174,20 @@ export const api = {
   async getProduct(slugOrId) {
     try {
       const res = await client.get(`/products/${slugOrId}`);
-      return res.data;
+      if (res.data?.product) {
+        return res.data;
+      }
     } catch (e) {
-      const firestoreProducts = ((await firebaseDb.getProducts()) || []).filter(
-        p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
-      );
-      const allProducts = [...firestoreProducts, ...getCustomProducts(), ...initializedSeedProducts];
-      const rawP = allProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || initializedSeedProducts[0];
-      const p = applyProductOverride(rawP);
-      const related = allProducts.filter(item => item._id !== p._id).slice(0, 4).map(applyProductOverride);
-      return { success: true, product: p, related };
+      // Fallback to Firestore + local catalog
     }
+    const firestoreProducts = ((await firebaseDb.getProducts()) || []).filter(
+      p => p && p._id && p.name && (Number(p.sellingPrice) > 0 || Number(p.mrp) > 0)
+    );
+    const allProducts = [...firestoreProducts, ...getCustomProducts(), ...initializedSeedProducts];
+    const rawP = allProducts.find(item => item.slug === slugOrId || item._id === slugOrId) || initializedSeedProducts[0];
+    const p = applyProductOverride(rawP);
+    const related = allProducts.filter(item => item._id !== p._id).slice(0, 4).map(applyProductOverride);
+    return { success: true, product: p, related };
   },
 
   async compareProducts(ids) {
@@ -361,11 +399,23 @@ export const api = {
         };
       }
       const offlineUsers = JSON.parse(localStorage.getItem('dt_registered_users') || '[]');
-      const matched = offlineUsers.find(u => u.email.toLowerCase() === norm && u.password === password);
+      const digits = (email || '').replace(/\D/g, '');
+      const matched = offlineUsers.find(
+        u => (u.email.toLowerCase() === norm || (digits.length === 10 && String(u.phone || '').replace(/\D/g, '') === digits)) && u.password === password
+      );
       if (matched) {
         return {
           success: true,
           user: { id: matched.id, name: matched.name, email: matched.email, role: 'customer', phone: matched.phone },
+          token: 'mock_jwt_token_customer'
+        };
+      }
+      const fsCustomer = await firebaseDb.getCustomerByEmail(norm);
+      const hashedInput = await hashPassword(password);
+      if (fsCustomer && (fsCustomer.passwordHash === hashedInput || fsCustomer.password === password)) {
+        return {
+          success: true,
+          user: { id: fsCustomer.id, name: fsCustomer.name, email: fsCustomer.email, role: fsCustomer.role || 'customer', phone: fsCustomer.phone || '' },
           token: 'mock_jwt_token_customer'
         };
       }
@@ -374,17 +424,24 @@ export const api = {
   },
 
   async forgotPasswordByMobile(phone, newPassword) {
+    const cleanPhone = String(phone || '').replace(/\D/g, '');
+    const passwordHash = await hashPassword(newPassword);
+    const fsCustomer = await firebaseDb.getCustomerByEmail(cleanPhone);
+    if (fsCustomer) {
+      await firebaseDb.saveCustomer({ id: fsCustomer.id, passwordHash });
+    }
+
+    const offlineUsers = JSON.parse(localStorage.getItem('dt_registered_users') || '[]');
+    const idx = offlineUsers.findIndex(u => String(u.phone || '').replace(/\D/g, '') === cleanPhone);
+    if (idx !== -1) {
+      offlineUsers[idx].password = newPassword;
+      localStorage.setItem('dt_registered_users', JSON.stringify(offlineUsers));
+    }
+
     try {
       const res = await client.post('/auth/forgot-password-mobile', { phone, newPassword });
       return res.data;
     } catch (e) {
-      const offlineUsers = JSON.parse(localStorage.getItem('dt_offline_users') || '[]');
-      const cleanPhone = String(phone || '').replace(/\D/g, '');
-      const idx = offlineUsers.findIndex(u => String(u.phone || '').replace(/\D/g, '') === cleanPhone);
-      if (idx !== -1) {
-        offlineUsers[idx].password = newPassword;
-        localStorage.setItem('dt_offline_users', JSON.stringify(offlineUsers));
-      }
       return { success: true, message: 'Password reset successfully. Please sign in with your new password.' };
     }
   },
@@ -392,8 +449,9 @@ export const api = {
   async register(name, email, password, phone) {
     try {
       const res = await client.post('/auth/register', { name, email, password, phone });
+      const passwordHash = await hashPassword(password);
       if (res.data?.user) {
-        await firebaseDb.saveCustomer({ id: res.data.user.id, name, email, phone, role: 'customer' });
+        await firebaseDb.saveCustomer({ id: res.data.user.id, name, email: (email || '').trim().toLowerCase(), passwordHash, phone, role: 'customer' });
       }
       return res.data;
     } catch (e) {
@@ -408,7 +466,8 @@ export const api = {
       const newUser = { id: `usr_${Date.now()}`, name, email: norm, password, phone: phone || '' };
       offlineUsers.push(newUser);
       localStorage.setItem('dt_registered_users', JSON.stringify(offlineUsers));
-      await firebaseDb.saveCustomer({ id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, role: 'customer' });
+      const passwordHash = await hashPassword(password);
+      await firebaseDb.saveCustomer({ id: newUser.id, name: newUser.name, email: newUser.email, passwordHash, phone: newUser.phone, role: 'customer' });
       return {
         success: true,
         user: { id: newUser.id, name: newUser.name, email: newUser.email, role: 'customer', phone: newUser.phone },
@@ -419,6 +478,7 @@ export const api = {
 
   // Admin Product CRUD
   async createProduct(productData) {
+    invalidateFirestoreCache();
     try {
       const res = await client.post('/admin/products', productData);
       return res.data;
@@ -473,6 +533,7 @@ export const api = {
   },
 
   async updateProduct(id, productData) {
+    invalidateFirestoreCache();
     try {
       const res = await client.put(`/admin/products/${id}`, productData);
       return res.data;
@@ -491,6 +552,7 @@ export const api = {
   },
 
   async deleteProduct(id) {
+    invalidateFirestoreCache();
     // Always remove from Firestore & local caches so it never reappears on merge
     await firebaseDb.deleteProduct(id);
     const customProducts = getCustomProducts().filter(p => p._id !== id);
@@ -541,17 +603,30 @@ export const api = {
   },
 
   async getAdminOrders() {
+    const fsOrders = await firebaseDb.getOrders();
     try {
       const res = await client.get('/admin/orders');
-      return res.data;
+      const backendOrders = Array.isArray(res.data?.orders) ? res.data.orders : [];
+      const mergedMap = new Map();
+      [...fsOrders, ...backendOrders].forEach(o => {
+        const key = o.orderNumber || o._id;
+        if (key && !mergedMap.has(key)) mergedMap.set(key, o);
+      });
+      const orders = Array.from(mergedMap.values());
+      return { success: true, count: orders.length, orders };
     } catch (e) {
-      return { success: true, count: 0, orders: [] };
+      return { success: true, count: fsOrders.length, orders: fsOrders };
     }
   },
 
   async updateOrderStatus(id, status, note) {
-    const res = await client.patch(`/admin/orders/${id}/status`, { status, note });
-    return res.data;
+    await firebaseDb.updateOrderStatus(id, status);
+    try {
+      const res = await client.patch(`/admin/orders/${id}/status`, { status, note });
+      return res.data;
+    } catch (e) {
+      return { success: true, orderStatus: status };
+    }
   },
 
   async getAdminCustomers() {
@@ -588,11 +663,34 @@ export const api = {
   },
 
   async getUserOrders() {
+    const fsOrders = await firebaseDb.getOrders();
+    let currentUser = null;
+    try {
+      currentUser = JSON.parse(localStorage.getItem('dt_user') || 'null');
+    } catch {}
+
+    const userFsOrders = currentUser
+      ? fsOrders.filter(o => {
+          const ci = o.customerInfo || o.user || {};
+          const emailMatch = currentUser.email && ci.email && ci.email.toLowerCase() === currentUser.email.toLowerCase();
+          const phoneMatch = currentUser.phone && ci.phone && String(ci.phone).replace(/\D/g, '') === String(currentUser.phone).replace(/\D/g, '');
+          const idMatch = currentUser.id && ci.userId && ci.userId === currentUser.id;
+          return emailMatch || phoneMatch || idMatch;
+        })
+      : [];
+
     try {
       const res = await client.get('/orders/user');
-      return res.data;
+      const backendOrders = Array.isArray(res.data?.orders) ? res.data.orders : [];
+      const mergedMap = new Map();
+      [...userFsOrders, ...backendOrders].forEach(o => {
+        const key = o.orderNumber || o._id;
+        if (key && !mergedMap.has(key)) mergedMap.set(key, o);
+      });
+      const orders = Array.from(mergedMap.values());
+      return { success: true, count: orders.length, orders };
     } catch (e) {
-      return { success: true, count: 0, orders: [] };
+      return { success: true, count: userFsOrders.length, orders: userFsOrders };
     }
   }
 };

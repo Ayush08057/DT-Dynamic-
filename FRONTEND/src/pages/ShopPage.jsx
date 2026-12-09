@@ -21,6 +21,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { api } from '../services/api';
+import { firebaseDb } from '../services/firebaseDb';
 import ProductCard from '../components/ProductCard';
 import OffersTicker from '../components/OffersTicker';
 
@@ -70,6 +71,12 @@ export default function ShopPage() {
       setLoading(false);
     };
     fetchCatalog();
+    const unsubscribe = firebaseDb.subscribeToProducts(() => {
+      fetchCatalog();
+    });
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
   }, []);
 
   // Sync with URL query parameters whenever searchParams changes
@@ -218,7 +225,7 @@ export default function ShopPage() {
     // 8. Max Price Filter
     result = result.filter(p => p.sellingPrice <= maxPrice);
 
-    // 9. Sorting
+    // 9. Sorting (Always keep In-Stock products on top and Out-of-Stock below)
     if (sortBy === 'price-low') {
       result.sort((a, b) => a.sellingPrice - b.sellingPrice);
     } else if (sortBy === 'price-high') {
@@ -228,6 +235,14 @@ export default function ShopPage() {
     } else if (sortBy === 'popular') {
       result.sort((a, b) => b.reviewCount - a.reviewCount);
     }
+
+    const isAvailable = (p) => p.inStock !== false && (p.stockCount === undefined || p.stockCount > 0);
+    result.sort((a, b) => {
+      const dummyA = Number(a.sellingPrice) <= 1 ? 1 : 0;
+      const dummyB = Number(b.sellingPrice) <= 1 ? 1 : 0;
+      if (dummyA !== dummyB) return dummyA - dummyB;
+      return Number(isAvailable(b)) - Number(isAvailable(a));
+    });
 
     setFilteredProducts(result);
   }, [

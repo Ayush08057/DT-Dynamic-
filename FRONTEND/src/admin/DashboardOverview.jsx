@@ -15,11 +15,14 @@ import {
   IndianRupee
 } from 'lucide-react';
 import { api } from '../services/api';
+import { firebaseDb } from '../services/firebaseDb';
 
 export default function DashboardOverview({ activeSection = 'overview' }) {
   const [data, setData] = useState(null);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [orderFilterTab, setOrderFilterTab] = useState('all');
+  const [orderSearch, setOrderSearch] = useState('');
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,6 +47,12 @@ export default function DashboardOverview({ activeSection = 'overview' }) {
 
   useEffect(() => {
     loadDashboard();
+    const unsubscribe = firebaseDb.subscribeToOrders((liveOrders) => {
+      setOrders(liveOrders);
+    });
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
   }, []);
 
   const handleUpdateStock = (productId, delta) => {
@@ -191,20 +200,75 @@ export default function DashboardOverview({ activeSection = 'overview' }) {
 
   // SECTION: CUSTOMER ORDERS
   if (activeSection === 'orders') {
+    const filteredAdminOrders = orders.filter((ord) => {
+      const st = (ord.orderStatus || 'Order Placed').toLowerCase();
+      if (orderFilterTab === 'pending' && !['order placed', 'confirmed'].includes(st)) return false;
+      if (orderFilterTab === 'transit' && !['shipped', 'out for delivery'].includes(st)) return false;
+      if (orderFilterTab === 'delivered' && st !== 'delivered') return false;
+      if (orderFilterTab === 'cancelled' && st !== 'cancelled') return false;
+
+      if (orderSearch.trim()) {
+        const q = orderSearch.toLowerCase().trim();
+        const buyer = ord.customerInfo || ord.user || {};
+        return (
+          (ord.orderNumber || '').toLowerCase().includes(q) ||
+          (buyer.name || '').toLowerCase().includes(q) ||
+          (buyer.email || '').toLowerCase().includes(q) ||
+          (buyer.phone || '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+
+    const orderTabs = [
+      { id: 'all', label: 'All Orders', count: orders.length },
+      { id: 'pending', label: 'Pending', count: orders.filter(o => ['order placed', 'confirmed'].includes((o.orderStatus || 'Order Placed').toLowerCase())).length },
+      { id: 'transit', label: 'In Transit', count: orders.filter(o => ['shipped', 'out for delivery'].includes((o.orderStatus || '').toLowerCase())).length },
+      { id: 'delivered', label: 'Completed', count: orders.filter(o => (o.orderStatus || '').toLowerCase() === 'delivered').length },
+      { id: 'cancelled', label: 'Cancelled', count: orders.filter(o => (o.orderStatus || '').toLowerCase() === 'cancelled').length }
+    ];
+
     return (
-      <div className="space-y-8">
-        <div>
-          <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest block">
-            Order Fulfillment &amp; Tracking
-          </span>
-          <h1 className="text-3xl font-black text-[#101B35] tracking-tight mt-1">
-            Customer Orders ({orders.length})
-          </h1>
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest block">
+              Order Fulfillment &amp; Tracking
+            </span>
+            <h1 className="text-3xl font-black text-[#101B35] tracking-tight mt-1">
+              Customer Orders ({orders.length})
+            </h1>
+          </div>
+          <input
+            type="text"
+            placeholder="Search Order #, Name, Phone..."
+            value={orderSearch}
+            onChange={(e) => setOrderSearch(e.target.value)}
+            className="w-full sm:w-64 bg-white/90 border border-slate-200 text-xs text-[#101B35] px-4 py-2.5 rounded-full focus:outline-none focus:border-[#176BFF]"
+          />
+        </div>
+
+        {/* Amazon / Flipkart Style Filter Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {orderTabs.map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setOrderFilterTab(tab.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                orderFilterTab === tab.id
+                  ? 'bg-[#176BFF] text-white shadow-md'
+                  : 'bg-white/85 text-[#475569] border border-slate-200 hover:border-[#176BFF]/40'
+              }`}
+            >
+              {tab.label} ({tab.count})
+            </button>
+          ))}
         </div>
 
         <div className="bg-white/85 backdrop-blur-2xl border border-white/95 rounded-3xl p-6 sm:p-8 space-y-4 shadow-[0_15px_35px_rgba(23,107,255,0.06)]">
-          {orders.length === 0 ? (
-            <p className="text-xs text-[#64748B] py-8 text-center">No customer orders placed yet.</p>
+          {filteredAdminOrders.length === 0 ? (
+            <p className="text-xs text-[#64748B] py-8 text-center">No matching orders found.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -219,12 +283,14 @@ export default function DashboardOverview({ activeSection = 'overview' }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {orders.map((ord) => (
+                  {filteredAdminOrders.map((ord) => {
+                    const buyer = ord.customerInfo || ord.user || {};
+                    return (
                     <tr key={ord._id} className="hover:bg-[#F0F6FF]/40 transition-colors">
                       <td className="py-3.5 font-mono font-bold text-[#176BFF] whitespace-nowrap">{ord.orderNumber}</td>
                       <td className="py-3.5">
-                        <span className="font-bold text-[#101B35] block">{ord.user?.name || 'Customer'}</span>
-                        <span className="text-[11px] text-[#64748B]">{ord.user?.email}</span>
+                        <span className="font-bold text-[#101B35] block">{buyer.name || 'Customer'}</span>
+                        <span className="text-[11px] text-[#64748B]">{buyer.email || buyer.phone}</span>
                       </td>
                       <td className="py-3.5 max-w-xs">
                         <span className="text-[#101B35] font-medium block truncate">
@@ -257,7 +323,8 @@ export default function DashboardOverview({ activeSection = 'overview' }) {
                         </select>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

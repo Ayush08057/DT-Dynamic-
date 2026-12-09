@@ -12,7 +12,13 @@ import {
   Mail,
   Phone,
   ShieldCheck,
-  Trash2
+  Trash2,
+  Search,
+  Bell,
+  ShoppingCart,
+  Headphones,
+  Zap,
+  ChevronRight
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { api } from '../services/api';
@@ -39,6 +45,12 @@ export default function AccountPage() {
   const handleLogout = () => {
     logout();
     navigate('/login', { replace: true });
+  };
+
+  const handleCancelOrder = async (orderId, orderNumber) => {
+    if (!window.confirm(`Cancel order ${orderNumber}?`)) return;
+    await api.updateOrderStatus(orderId, 'Cancelled');
+    setOrders(prev => prev.map(o => (o._id === orderId ? { ...o, orderStatus: 'Cancelled' } : o)));
   };
 
   const cartTotals = getCartTotals();
@@ -132,74 +144,161 @@ export default function AccountPage() {
           {/* OVERVIEW */}
           {activeTab === 'overview' && (
             <>
-              <div>
-                <span className="text-xs font-bold text-[#176BFF] uppercase tracking-widest block">
-                  Aura VIP Customer
-                </span>
-                <h1 className="text-3xl font-black text-[#101B35] tracking-tight mt-1">
-                  Customer Overview
-                </h1>
+              {/* Top Header Row */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold text-[#176BFF] uppercase tracking-[0.2em]">
+                      Aura VIP Customer
+                    </span>
+                    <span className="h-[1px] w-12 bg-gradient-to-r from-[#F59E0B] to-transparent" />
+                  </div>
+                  <h1 className="text-3xl sm:text-4xl font-black text-[#101B35] tracking-tight mt-1">
+                    Customer <span className="text-[#176BFF]">Overview</span>
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[#475569] mt-0.5">
+                    Your shopping journey, made smarter and easier.
+                  </p>
+                </div>
+
+                {/* Search, Bell & Avatar */}
+                <div className="flex items-center gap-3">
+                  <div className="relative flex-1 sm:w-64">
+                    <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Search orders, products..."
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+                          navigate(`/shop?search=${encodeURIComponent(e.currentTarget.value.trim())}`);
+                        }
+                      }}
+                      className="w-full bg-white/85 backdrop-blur-md border border-white rounded-full pl-10 pr-4 py-2 text-xs text-[#101B35] placeholder:text-[#64748B] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#176BFF]/30"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('orders')}
+                    className="relative w-9 h-9 rounded-full bg-white/90 border border-white shadow-xs flex items-center justify-center text-[#101B35] hover:text-[#176BFF] transition-colors"
+                    aria-label="Notifications"
+                  >
+                    <Bell className="w-4 h-4" />
+                    {orders.length > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                        {orders.length}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('profile')}
+                    className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#176BFF] to-[#60A5FA] text-white font-bold text-xs flex items-center justify-center shadow-md ring-2 ring-white"
+                    aria-label="Profile"
+                  >
+                    {user.name?.charAt(0)?.toUpperCase() || 'C'}
+                  </button>
+                </div>
               </div>
 
-              {/* 3 KPI Summary Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {/* 3 Animated Glassmorphism KPI Summary Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('orders')}
-                  className="text-left p-6 rounded-3xl bg-white/92 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-[0_10px_28px_rgba(16,27,53,0.06)] hover:shadow-[0_14px_34px_rgba(23,107,255,0.12)] transition-all"
+                  className="group text-left p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-white/95 to-[#EBF2FF]/90 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(23,107,255,0.1)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(23,107,255,0.18)] transition-all duration-300"
                 >
-                  <div className="flex items-center justify-between text-[#64748B] text-xs">
-                    <span>My Orders</span>
-                    <Package className="w-4 h-4 text-[#176BFF]" />
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#176BFF] to-[#3B82F6] text-white flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                      <Package className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs font-semibold text-[#475569] block">My Orders</span>
+                      <span className="text-3xl font-black text-[#101B35] block">{orders.length}</span>
+                      <span className="text-[11px] text-[#176BFF] font-semibold inline-flex items-center gap-1">
+                        View order history <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-2xl font-black text-[#101B35] block">{orders.length}</span>
-                  <span className="text-[11px] text-[#176BFF] font-semibold block">View order history &rarr;</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('favourites')}
-                  className="text-left p-6 rounded-3xl bg-white/92 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-[0_10px_28px_rgba(16,27,53,0.06)] hover:shadow-[0_14px_34px_rgba(23,107,255,0.12)] transition-all"
+                  className="group text-left p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-white/95 to-[#F3E8FF]/80 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(139,92,246,0.1)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(139,92,246,0.18)] transition-all duration-300"
                 >
-                  <div className="flex items-center justify-between text-[#64748B] text-xs">
-                    <span>Favourites</span>
-                    <Heart className="w-4 h-4 text-rose-500" />
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#9333EA] to-[#C084FC] text-white flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                      <Heart className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs font-semibold text-[#475569] block">Favourites</span>
+                      <span className="text-3xl font-black text-[#101B35] block">{wishlist.length}</span>
+                      <span className="text-[11px] text-[#7E22CE] font-semibold inline-flex items-center gap-1">
+                        Saved Aura products <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-2xl font-black text-[#101B35] block">{wishlist.length}</span>
-                  <span className="text-[11px] text-[#64748B] block">Saved Aura products</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('cart')}
-                  className="text-left p-6 rounded-3xl bg-white/92 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-[0_10px_28px_rgba(16,27,53,0.06)] hover:shadow-[0_14px_34px_rgba(23,107,255,0.12)] transition-all"
+                  className="group text-left p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-white/95 to-[#ECFDF5]/85 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(16,185,129,0.1)] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(16,185,129,0.18)] transition-all duration-300"
                 >
-                  <div className="flex items-center justify-between text-[#64748B] text-xs">
-                    <span>Added Cart</span>
-                    <ShoppingBag className="w-4 h-4 text-emerald-600" />
+                  <div className="flex items-start gap-4">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#059669] to-[#34D399] text-white flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                      <ShoppingCart className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1">
+                      <span className="text-xs font-semibold text-[#475569] block">Added Cart</span>
+                      <span className="text-3xl font-black text-[#101B35] block">{cart.length}</span>
+                      <span className="text-[11px] text-[#059669] font-semibold inline-flex items-center gap-1">
+                        Go to cart (₹{cartTotals.total.toLocaleString('en-IN')}) <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-2xl font-black text-[#101B35] block">{cart.length}</span>
-                  <span className="text-[11px] text-emerald-600 font-semibold block">
-                    ₹{cartTotals.total.toLocaleString('en-IN')} in bag
-                  </span>
                 </button>
               </div>
 
-              {/* Recent Orders */}
-              <div className="bg-white/92 backdrop-blur-2xl border border-slate-200/80 rounded-3xl p-6 sm:p-8 space-y-4 shadow-[0_15px_35px_rgba(16,27,53,0.06)]">
-                <h3 className="text-base font-bold text-[#101B35] uppercase tracking-wider">
-                  Recent Orders &amp; Deliveries
-                </h3>
+              {/* Recent Orders & Deliveries */}
+              <div className="bg-white/90 backdrop-blur-2xl border border-white rounded-3xl p-6 sm:p-8 space-y-5 shadow-[0_16px_40px_rgba(16,27,53,0.08)]">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-1 h-5 rounded-full bg-[#F59E0B]" />
+                    <h3 className="text-sm sm:text-base font-black text-[#101B35] uppercase tracking-wider">
+                      Recent Orders &amp; Deliveries
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('orders')}
+                    className="text-xs font-bold text-[#176BFF] hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>View All Orders</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 {orders.length === 0 ? (
-                  <div className="p-6 rounded-2xl bg-[#F8FAFF] border border-slate-100 text-center space-y-3">
-                    <p className="text-xs text-[#64748B]">You have not placed any orders yet.</p>
-                    <Link
-                      to="/shop"
-                      className="btn-primary-blue inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-bold"
-                    >
-                      <span>Shop Aura Series</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                  <div className="p-8 sm:p-10 rounded-2xl bg-gradient-to-r from-[#F4F8FF] via-white to-[#EEF4FF] border border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 text-center sm:text-left">
+                    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[#DBEAFE] to-[#EFF6FF] border border-white shadow-inner flex items-center justify-center shrink-0">
+                      <ShoppingCart className="w-11 h-11 text-[#176BFF]" />
+                    </div>
+                    <div className="space-y-3 max-w-sm">
+                      <h4 className="text-base sm:text-lg font-black text-[#101B35]">
+                        You haven&apos;t placed any orders yet!
+                      </h4>
+                      <p className="text-xs text-[#64748B] leading-relaxed">
+                        Explore our premium range of electronics and start shopping today.
+                      </p>
+                      <Link
+                        to="/shop"
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#176BFF] to-[#2F80FF] text-white text-xs font-bold shadow-[0_10px_24px_rgba(23,107,255,0.35)] hover:scale-105 transition-transform"
+                      >
+                        <ShoppingCart className="w-3.5 h-3.5" />
+                        <span>Shop Aura Series</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -235,6 +334,15 @@ export default function AccountPage() {
                             <span>Track Transit</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
+                          {['order placed', 'confirmed'].includes((ord.orderStatus || 'Order Placed').toLowerCase()) && (
+                            <button
+                              type="button"
+                              onClick={() => handleCancelOrder(ord._id, ord.orderNumber)}
+                              className="text-[11px] text-rose-600 font-semibold hover:underline mt-1 block ml-auto"
+                            >
+                              Cancel Order
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -302,6 +410,15 @@ export default function AccountPage() {
                             <span>Track Transit</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
+                          {['order placed', 'confirmed'].includes((ord.orderStatus || 'Order Placed').toLowerCase()) && (
+                            <button
+                              type="button"
+                              onClick={() => handleCancelOrder(ord._id, ord.orderNumber)}
+                              className="text-[11px] text-rose-600 font-semibold hover:underline mt-1 block ml-auto"
+                            >
+                              Cancel Order
+                            </button>
+                          )}
                         </div>
                       </div>
                     ))}

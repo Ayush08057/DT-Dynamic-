@@ -36,11 +36,21 @@ app.use(morgan('dev'));
 const isTVProduct = (p) =>
   p.screenSize !== undefined || /tv|television|qled|webos|google/i.test(p.category || '');
 
-let products = seedProducts.map(p =>
-  isTVProduct(p)
-    ? { ...p, inStock: p.inStock !== false }
-    : { ...p, inStock: false, stockCount: 0 }
-);
+const LIVE_TV_PRICES = {
+  'DT 32512': 13800,
+  'DT 43512': 22275,
+  'DT 43GTVQFHD': 27750,
+  'DT 43WB4K': 30700,
+  'DT 55QGT4K': 44500
+};
+
+let products = seedProducts.map(p => {
+  const model = (p.modelNumber || '').trim().toUpperCase();
+  if (LIVE_TV_PRICES[model] !== undefined) {
+    return { ...p, sellingPrice: LIVE_TV_PRICES[model], inStock: true, stockCount: p.stockCount > 0 ? p.stockCount : 10 };
+  }
+  return { ...p, inStock: false, stockCount: 0 };
+});
 let categories = [...seedCategories];
 let users = [
   {
@@ -415,9 +425,11 @@ app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body;
   const normalized = (email || '').trim().toLowerCase();
 
-  // Match by email OR admin username 'admin'
+  // Match by email, 10-digit phone, or admin username
+  const digits = (email || '').replace(/\D/g, '');
   const user = users.find(u =>
     u.email.toLowerCase() === normalized ||
+    (digits.length === 10 && String(u.phone || '').replace(/\D/g, '') === digits) ||
     (normalized === 'sumit0123' && u.role === 'admin')
   );
 

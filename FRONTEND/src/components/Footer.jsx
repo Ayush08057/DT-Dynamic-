@@ -159,11 +159,11 @@ export default function Footer() {
 
               {/* Email */}
               <a
-                href="mailto:support@dtelectronics.in"
+                href="mailto:Dynamictelevisions@gmail.com"
                 className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-slate-200/90 text-[#101B35] hover:border-[#176BFF]/40 hover:text-[#176BFF] hover:shadow-md transition-all font-semibold shadow-xs"
               >
                 <Mail className="w-4 h-4 text-[#176BFF]" />
-                <span>care@dtelectronics.in</span>
+                <span>Dynamictelevisions@gmail.com</span>
               </a>
 
             </div>

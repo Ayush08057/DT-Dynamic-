@@ -23,6 +23,12 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('razorpay');
+
+  const SERVICEABLE_CITIES = [
+    'sangli', 'kolhapur', 'satara', 'solapur', 'ratnagiri', 'sindhudurg',
+    'belgaum', 'belagavi', 'bagalkot', 'bijapur', 'vijayapura'
+  ];
 
   if (cart.length === 0) {
     return <Navigate to="/cart" replace />;
@@ -59,8 +65,20 @@ export default function CheckoutPage() {
     setLoading(true);
     setErrorMsg('');
 
+    const normalizedCity = (formData.city || '').trim().toLowerCase();
+    const normalizedState = (formData.state || '').trim().toLowerCase();
+    const mhCities = ['sangli', 'kolhapur', 'satara', 'solapur', 'ratnagiri', 'sindhudurg'];
+    const kaCities = ['belgaum', 'belagavi', 'bagalkot', 'bijapur', 'vijayapura'];
+    const isServiceable =
+      (normalizedState === 'maharashtra' && mhCities.some(c => normalizedCity.includes(c))) ||
+      (normalizedState === 'karnataka' && kaCities.some(c => normalizedCity.includes(c)));
+    if (!isServiceable) {
+      setErrorMsg('Free delivery and installation are available only in selected service areas: Maharashtra (Sangli, Kolhapur, Satara, Solapur, Ratnagiri, Sindhudurg) and Karnataka (Belgaum/Belagavi, Bagalkot, Bijapur/Vijayapura).');
+      setLoading(false);
+      return;
+    }
+
     try {
-      // 1. Create order on backend
       const orderPayload = {
         items: cart.map(i => ({ productId: i._id, name: i.name, modelNumber: i.modelNumber, price: i.sellingPrice, quantity: i.quantity })),
         couponCode: appliedCoupon?.code,
@@ -68,6 +86,32 @@ export default function CheckoutPage() {
         shippingAddress: { street: formData.street, city: formData.city, state: formData.state, pincode: formData.pincode },
         totalAmount: totals.total
       };
+
+      if (paymentMethod === 'cod') {
+        const codOrderNumber = `DT-AURA-${Math.floor(10000 + Math.random() * 90000)}`;
+        await firebaseDb.saveOrder({
+          orderNumber: codOrderNumber,
+          items: orderPayload.items,
+          customerInfo: orderPayload.customerInfo,
+          shippingAddress: orderPayload.shippingAddress,
+          pricing: {
+            subtotal: totals.subtotal,
+            discount: totals.discount,
+            gstAmount: totals.gstAmount,
+            totalAmount: totals.total
+          },
+          paymentMethod: 'Cash on Delivery',
+          payment: { method: 'cod', status: 'pending' },
+          orderStatus: 'Order Placed',
+          status: 'Confirmed (COD)'
+        }).catch(() => {});
+
+        clearCart();
+        navigate(`/order-confirmation/${codOrderNumber}`);
+        return;
+      }
+
+      // 1. Create order on backend
 
       const orderData = await api.createPaymentOrder(orderPayload);
 
@@ -300,15 +344,42 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* Payment Method Badge */}
-          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-3">
+          {/* Payment Method Selector */}
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(23,107,255,0.04)] space-y-4">
             <h3 className="text-sm font-bold text-[#101B35] uppercase tracking-wider">
-              3. Payment Method (UPI, Cards & Net Banking)
+              3. Payment Method
             </h3>
-            <p className="text-xs text-[#64748B]">
-              Complete your payment securely via UPI (Google Pay, PhonePe, Paytm), Credit/Debit Card, or Net Banking.
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('razorpay')}
+                className={`p-3.5 rounded-2xl border text-left transition-all ${
+                  paymentMethod === 'razorpay'
+                    ? 'border-[#176BFF] bg-[#EBF2FF]/60 shadow-xs'
+                    : 'border-slate-200 bg-[#F8FAFF] hover:border-slate-300'
+                }`}
+              >
+                <span className="text-xs font-bold text-[#101B35] block">Online Payment (Razorpay)</span>
+                <span className="text-[11px] text-[#64748B] block mt-0.5">UPI, Cards, Net Banking</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod('cod')}
+                className={`p-3.5 rounded-2xl border text-left transition-all ${
+                  paymentMethod === 'cod'
+                    ? 'border-[#176BFF] bg-[#EBF2FF]/60 shadow-xs'
+                    : 'border-slate-200 bg-[#F8FAFF] hover:border-slate-300'
+                }`}
+              >
+                <span className="text-xs font-bold text-[#101B35] block">Cash on Delivery (COD)</span>
+                <span className="text-[11px] text-[#64748B] block mt-0.5">Pay when your TV arrives</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-[#475569] bg-[#F8FAFF] p-3 rounded-xl border border-slate-200/80">
+              <strong className="text-[#101B35]">Free Delivery &amp; Installation – Selected Service Areas:</strong>{' '}
+              Maharashtra (Sangli, Kolhapur, Satara, Solapur, Ratnagiri, Sindhudurg) &amp; Karnataka (Belgaum/Belagavi, Bagalkot, Bijapur/Vijayapura).
             </p>
-            <div className="flex flex-wrap gap-2 pt-2">
+            <div className="flex flex-wrap gap-2 pt-1">
               {['UPI', 'Google Pay', 'PhonePe', 'Visa', 'Mastercard', 'HDFC/ICICI EMI'].map(m => (
                 <span key={m} className="px-3 py-1 rounded-full bg-[#F8FAFF] text-xs font-semibold text-[#101B35] border border-slate-200">
                   {m}
