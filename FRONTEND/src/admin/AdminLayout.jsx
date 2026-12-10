@@ -47,7 +47,8 @@ export default function AdminLayout() {
     { to: '/admin/orders', label: 'Customer Orders', icon: ShoppingBag },
     { to: '/admin/customers', label: 'Registered Buyers', icon: Users },
     { to: '/admin/categories', label: 'Categories', icon: Layers },
-    { to: '/admin/products', label: 'Product Inventory & Pricing', icon: Tv }
+    { to: '/admin/products', label: 'Product Inventory & Pricing', icon: Tv },
+    { to: '/admin/hero-slides', label: 'Hero Section Slides', icon: LayoutDashboard }
   ];
 
   return (

@@ -11,3 +11,5 @@ Thumbs.db
 
 scratch/
 test_crop_*.jpg
+.vercel
+.env*

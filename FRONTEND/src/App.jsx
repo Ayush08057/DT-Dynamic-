@@ -25,6 +25,7 @@ import AdminLayout from './admin/AdminLayout';
 import DashboardOverview from './admin/DashboardOverview';
 import ProductManagement from './admin/ProductManagement';
 import CategoryManagement from './admin/CategoryManagement';
+import HeroSlidesManagement from './admin/HeroSlidesManagement';
 
 export default function App() {
   const location = useLocation();
@@ -148,6 +149,7 @@ export default function App() {
               <Route path="customers" element={<DashboardOverview activeSection="customers" />} />
               <Route path="categories" element={<CategoryManagement />} />
               <Route path="products" element={<ProductManagement />} />
+              <Route path="hero-slides" element={<HeroSlidesManagement />} />
               <Route path="coupons" element={<DashboardOverview activeSection="overview" />} />
             </Route>
           </Routes>

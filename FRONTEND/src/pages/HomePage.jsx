@@ -21,12 +21,14 @@ import {
   Maximize2
 } from 'lucide-react';
 import { api } from '../services/api';
+import { firebaseDb } from '../services/firebaseDb';
 import ProductCard from '../components/ProductCard';
 import OffersTicker from '../components/OffersTicker';
 
 export default function HomePage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [customHeroSlides, setCustomHeroSlides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [flagshipSlide, setFlagshipSlide] = useState(0);
@@ -85,12 +87,16 @@ export default function HomePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [prodRes, catRes] = await Promise.all([
+        const [prodRes, catRes, fsHeroSlides] = await Promise.all([
           api.getProducts(),
-          api.getCategories()
+          api.getCategories(),
+          firebaseDb.getHeroSlides()
         ]);
         setProducts(prodRes.products || []);
         setCategories(catRes.categories || []);
+        if (Array.isArray(fsHeroSlides) && fsHeroSlides.length > 0) {
+          setCustomHeroSlides(fsHeroSlides);
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -117,7 +123,23 @@ export default function HomePage() {
     return (b.sellingPrice || 0) - (a.sellingPrice || 0);
   });
 
-  const heroSlides = sortedHeroTvs.length > 0
+  const heroSlides = customHeroSlides.length > 0
+    ? customHeroSlides.map((s, idx) => ({
+        id: s.id || `custom-slide-${idx}`,
+        badgeText: s.badgeText || 'AURA SERIES',
+        badgeIcon: Sparkles,
+        titleLine1: s.titleLine1 || 'DT Dynamic',
+        highlightPart: s.highlightPart || '',
+        titleLine2: '',
+        description: s.description || 'Experience 4K Quantum Dot visuals with Dolby Atmos.',
+        image: s.image || '/images/hero-slide-tv-flagship-panoramic.webp',
+        primaryBtnText: s.primaryBtnText || 'Explore Televisions',
+        primaryBtnLink: s.primaryBtnLink || '/shop?category=TV',
+        secondaryBtnText: 'View All TVs',
+        secondaryBtnLink: '/shop?category=TV',
+        specs: ['4K UHD', 'Dolby Vision', 'Google TV']
+      }))
+    : sortedHeroTvs.length > 0
     ? sortedHeroTvs.slice(0, 6).map((tv) => {
         const is65Flagship = tv.modelNumber === 'DT 65QGT4K';
         const is43WebOS = tv.modelNumber === 'DT 43WB4K';
@@ -214,11 +236,22 @@ export default function HomePage() {
           
           {/* Mobile-Only Responsive Top TV Stage (Uncropped, Zero HUD Overlap) */}
           <div className="sm:hidden relative w-full aspect-[16/10] overflow-hidden bg-[#DCE5F4]">
-            <img
-              src={activeSlide.image}
-              alt={activeSlide.titleLine1}
-              className="w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
-            />
+            {(/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(activeSlide.image || '') || (activeSlide.image || '').startsWith('data:video/')) ? (
+              <video
+                src={activeSlide.image}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
+              />
+            ) : (
+              <img
+                src={activeSlide.image}
+                alt={activeSlide.titleLine1}
+                className="w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
+              />
+            )}
             {/* Mobile Prev / Next Arrows */}
             <button
               type="button"
@@ -240,11 +273,22 @@ export default function HomePage() {
 
           {/* Desktop & Tablet Full-Scene HD Television Showroom Stage */}
           <div className="hidden sm:block absolute inset-0 z-10 w-full h-full overflow-hidden bg-[#DCE5F4]">
-            <img
-              src={activeSlide.image}
-              alt={activeSlide.titleLine1}
-              className="relative z-10 w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
-            />
+            {(/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(activeSlide.image || '') || (activeSlide.image || '').startsWith('data:video/')) ? (
+              <video
+                src={activeSlide.image}
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="relative z-10 w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
+              />
+            ) : (
+              <img
+                src={activeSlide.image}
+                alt={activeSlide.titleLine1}
+                className="relative z-10 w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
+              />
+            )}
 
             {/* Subtle edge contrast only behind the left HUD card; keep TV screen crystal clear */}
             <div className="absolute inset-y-0 left-0 w-2/5 z-10 bg-gradient-to-r from-[#DCE5F4]/60 via-[#DCE5F4]/20 to-transparent pointer-events-none" />

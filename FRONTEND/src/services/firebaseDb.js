@@ -267,6 +267,38 @@ export const firebaseDb = {
   },
 
   /**
+   * Fetch custom Hero Slides from Cloud Firestore
+   */
+  async getHeroSlides() {
+    try {
+      const snap = await getDoc(doc(db, 'settings', 'hero_slides'));
+      if (!snap.exists()) return [];
+      const data = snap.data();
+      return Array.isArray(data?.slides) ? data.slides : [];
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error fetching hero slides:', err.message);
+      return [];
+    }
+  },
+
+  /**
+   * Save custom Hero Slides to Cloud Firestore
+   */
+  async saveHeroSlides(slides) {
+    try {
+      const cleanSlides = JSON.parse(JSON.stringify(slides || []));
+      await setDoc(doc(db, 'settings', 'hero_slides'), {
+        slides: cleanSlides,
+        updatedAt: serverTimestamp()
+      });
+      return { success: true };
+    } catch (err) {
+      console.warn('[Firebase Firestore] Error saving hero slides:', err.message);
+      return { success: false, error: err.message };
+    }
+  },
+
+  /**
    * Save customer inquiries or support requests
    */
   async saveInquiry(inquiryData) {
