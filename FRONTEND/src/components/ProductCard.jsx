@@ -128,46 +128,94 @@ export default function ProductCard({ product }) {
             onClick={() => navigate(`/product/${product.slug}`)}
             className="text-sm font-bold text-[#101B35] group-hover:text-[#176BFF] transition-colors line-clamp-2 cursor-pointer leading-snug"
           >
-            {product.name}
+            {(() => {
+              const modelKey = (product.modelNumber || '').toUpperCase().replace(/\s+/g, '');
+              const auraTitles = {
+                DT32512: 'DT 32-inch HD Ready Android 14 Smart TV',
+                DT43512: 'DT 43-inch Full HD Android 14 Smart TV',
+                DT43GTVQFHD: 'DT 43-inch 4K UHD QLED Google TV',
+                DT43WB4K: 'DT 43-inch 4K UHD QLED WebOS TV',
+                DT55QGT4K: 'DT 55-inch 4K UHD QLED Google TV',
+                DT65QGT4K: 'DT 65-inch Flagship 4K UHD QLED Google TV',
+              };
+              return auraTitles[modelKey] || product.name;
+            })()}
           </h3>
 
           {/* Spec Pills */}
           <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {product.screenSize && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
-                {product.screenSize}" Screen
-              </span>
-            )}
-            {product.capacity && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
-                {product.capacity} {product.category === 'Washing' ? 'KG' : product.category === 'Refrigerator' ? 'L' : product.category === 'AC' ? 'Ton' : ''}
-              </span>
-            )}
-            {product.star && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                {product.star}-Star
-              </span>
-            )}
-            {product.type && !product.screenSize && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15 capitalize">
-                {product.type.replace('-', ' ')}
-              </span>
-            )}
-            {product.displayTech && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
-                {product.displayTech.split(' ')[0]}
-              </span>
-            )}
-            {product.operatingSystem && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#176BFF]/10 text-[#176BFF]">
-                {product.operatingSystem.split(' ')[0]}
-              </span>
-            )}
-            {product.audioOutput && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
-                {product.audioOutput.split(' ')[0]} Sound
-              </span>
-            )}
+            {(() => {
+              const modelKey = (product.modelNumber || '').toUpperCase().replace(/\s+/g, '');
+              const nameUpper = (product.name || '').toUpperCase();
+              const auraSpecs = {
+                DT32512: { screen: '32"', tech: 'HD Ready', os: 'Android 14', audio: '16W Sound' },
+                DT43512: { screen: '43"', tech: 'FHD', os: 'Android 14', audio: '24W Sound' },
+                DT43GTVQFHD: { screen: '43"', tech: '4K QLED', os: 'Google TV', audio: 'Dolby Audio' },
+                DT43WB4K: { screen: '43"', tech: '4K QLED', os: 'WebOS', audio: '20W Sound' },
+                DT55QGT4K: { screen: '55"', tech: '4K QLED', os: 'Google TV', audio: '20W Dolby' },
+                DT65QGT4K: { screen: '65"', tech: 'UHD QLED', os: 'Google TV', audio: '20W Dolby' },
+              };
+              const matched = auraSpecs[modelKey];
+              const isStaleDefault =
+                String(product.screenSize) === '55' &&
+                (product.displayTech || '').startsWith('Quantum') &&
+                (product.operatingSystem || '').startsWith('Google') &&
+                (product.audioOutput || '').startsWith('60W');
+
+              const inferredSize =
+                matched?.screen ||
+                (product.screenSize && !isStaleDefault
+                  ? `${product.screenSize}"`
+                  : nameUpper.match(/\b(32|43|50|55|65|75)\s*(?:INCH|"|'')/)?.[1]
+                  ? `${nameUpper.match(/\b(32|43|50|55|65|75)\s*(?:INCH|"|'')/)[1]}"`
+                  : product.screenSize
+                  ? `${product.screenSize}"`
+                  : null);
+
+              const displayTech = matched?.tech || (product.displayTech ? product.displayTech.split(' ')[0] : null);
+              const osLabel = matched?.os || (product.operatingSystem ? product.operatingSystem.split(' ')[0] : null);
+              const audioLabel = matched?.audio || (product.audioOutput ? `${product.audioOutput.split(' ')[0]} Sound` : null);
+
+              return (
+                <>
+                  {inferredSize && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
+                      {inferredSize} Screen
+                    </span>
+                  )}
+                  {product.capacity && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
+                      {product.capacity} {product.category === 'Washing' ? 'KG' : product.category === 'Refrigerator' ? 'L' : product.category === 'AC' ? 'Ton' : ''}
+                    </span>
+                  )}
+                  {product.star && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                      {product.star}-Star
+                    </span>
+                  )}
+                  {product.type && !inferredSize && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15 capitalize">
+                      {product.type.replace('-', ' ')}
+                    </span>
+                  )}
+                  {displayTech && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
+                      {displayTech}
+                    </span>
+                  )}
+                  {osLabel && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#176BFF]/10 text-[#176BFF]">
+                      {osLabel}
+                    </span>
+                  )}
+                  {audioLabel && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#F0F6FF] text-[#101B35] border border-[#176BFF]/15">
+                      {audioLabel}
+                    </span>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           {/* Star Rating & Review count */}
